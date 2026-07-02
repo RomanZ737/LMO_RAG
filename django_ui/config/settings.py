@@ -122,3 +122,7 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 AUTH_USER_MODEL = 'users.CustomUser'
+
+LOGIN_URL = 'users:login'
+LOGOUT_REDIRECT_URL = 'users:login.html'
+LOGIN_REDIRECT_URL = 'core:home.html'
