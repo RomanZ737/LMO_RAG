@@ -1,0 +1,376 @@
+﻿LMO_RAG\
+├── .idea\
+│   ├── inspectionProfiles\
+│   │   ├── profiles_settings.xml
+│   │   └── Project_Default.xml
+│   ├── .gitignore
+│   ├── LMO_RAG.iml
+│   ├── misc.xml
+│   ├── modules.xml
+│   ├── vcs.xml
+│   └── workspace.xml
+├── backend\
+│   ├── app\
+│   │   ├── api\
+│   │   │   ├── routes\
+│   │   │   │   ├── documents.py
+│   │   │   │   ├── health.py
+│   │   │   │   ├── search.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── deps.py
+│   │   │   ├── router.py
+│   │   │   └── __init__.py
+│   │   ├── clients\
+│   │   │   ├── lmstudio.py
+│   │   │   ├── lmstudio_client.py
+│   │   │   ├── lmstudio_sdk_client.py
+│   │   │   ├── postgres.py
+│   │   │   ├── qdrant.py
+│   │   │   ├── redis.py
+│   │   │   └── __init__.py
+│   │   ├── core\
+│   │   │   ├── config.py
+│   │   │   ├── logging.py
+│   │   │   └── __init__.py
+│   │   ├── db\
+│   │   │   ├── enums\
+│   │   │   │   ├── document_type.py
+│   │   │   │   ├── workspace_role.py
+│   │   │   │   ├── workspace_type.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── models\
+│   │   │   │   ├── base_model.py
+│   │   │   │   ├── chunk.py
+│   │   │   │   ├── document.py
+│   │   │   │   ├── document_revision.py
+│   │   │   │   ├── user.py
+│   │   │   │   ├── workspace.py
+│   │   │   │   ├── workspace_member.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── base.py
+│   │   │   ├── session.py
+│   │   │   └── __init__.py
+│   │   ├── models\
+│   │   │   ├── .locks\
+│   │   │   │   └── models--BAAI--bge-m3\
+│   │   │   ├── models--BAAI--bge-m3\
+│   │   │   │   ├── .no_exist\
+│   │   │   │   │   └── 5617a9f61b028005a4858fdac845db406aefb181\
+│   │   │   │   │       ├── adapter_config.json
+│   │   │   │   │       ├── added_tokens.json
+│   │   │   │   │       ├── chat_template.jinja
+│   │   │   │   │       ├── model.safetensors
+│   │   │   │   │       ├── model.safetensors.index.json
+│   │   │   │   │       ├── preprocessor_config.json
+│   │   │   │   │       ├── processor_config.json
+│   │   │   │   │       └── video_preprocessor_config.json
+│   │   │   │   ├── blobs\
+│   │   │   │   │   ├── 0140ba1eac83a3c9b857d64baba91969d988624b
+│   │   │   │   │   ├── 1fba91c78a6c8e17227058ab6d4d3acb5d8630a9
+│   │   │   │   │   ├── 21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08
+│   │   │   │   │   ├── 952a9b81c0bfd99800fabf352f69c7ccd46c5e43
+│   │   │   │   │   ├── 993b2248881724788dcab8c644a91dfd63584b6e5604ff2037cb5541e1e38e7e
+│   │   │   │   │   ├── 9bd85925f325e25246d94c4918dc02ab98f2a1b7
+│   │   │   │   │   ├── b1879d702821e753ffe4245048eee415d54a9385
+│   │   │   │   │   ├── b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38
+│   │   │   │   │   ├── cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865
+│   │   │   │   │   ├── dc69ac559dcba2694012009aaa108c614541789a
+│   │   │   │   │   ├── e5a320176edd6ee1cfb256e68ee5ac0004de9447
+│   │   │   │   │   └── e6eda1c72da8f9dc30fdd9b69c73d35af3b7a7ad
+│   │   │   │   ├── refs\
+│   │   │   │   │   ├── refs\
+│   │   │   │   │   │   └── pr\
+│   │   │   │   │   │       └── 130
+│   │   │   │   │   └── main
+│   │   │   │   └── snapshots\
+│   │   │   │       ├── 5617a9f61b028005a4858fdac845db406aefb181\
+│   │   │   │       │   ├── 1_Pooling\
+│   │   │   │       │   │   └── config.json
+│   │   │   │       │   ├── config.json
+│   │   │   │       │   ├── config_sentence_transformers.json
+│   │   │   │       │   ├── modules.json
+│   │   │   │       │   ├── pytorch_model.bin
+│   │   │   │       │   ├── README.md
+│   │   │   │       │   ├── sentencepiece.bpe.model
+│   │   │   │       │   ├── sentence_bert_config.json
+│   │   │   │       │   ├── special_tokens_map.json
+│   │   │   │       │   ├── tokenizer.json
+│   │   │   │       │   └── tokenizer_config.json
+│   │   │   │       └── 9a0624b896d81da7492a910ffa53731274b6cf3d\
+│   │   │   │           └── model.safetensors
+│   │   │   └── CACHEDIR.TAG
+│   │   ├── repositories\
+│   │   │   └── __init__.py
+│   │   ├── services\
+│   │   │   ├── chunking\
+│   │   │   │   ├── chunking_service.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── embeddings\
+│   │   │   │   ├── bge_m3_service.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── indexing\
+│   │   │   │   ├── qdrant_indexing.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── llm\
+│   │   │   │   ├── metadata_enrichment.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── storage\
+│   │   │   │   ├── local_storage.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── chunk_storage.py
+│   │   │   ├── document.py
+│   │   │   ├── fulltext_search.py
+│   │   │   └── __init__.py
+│   │   ├── main.py
+│   │   └── __init__.py
+│   ├── migrations\
+│   │   ├── versions\
+│   │   │   ├── 2c92f45772b9_add_chunks_table_for_full_text_search.py
+│   │   │   ├── 451d667365ee_add_chunks_table_for_full_text_search.py
+│   │   │   ├── d1ec18040fbd_add_documents.py
+│   │   │   └── d282b4d1ee9f_init_schema.py
+│   │   ├── env.py
+│   │   ├── README
+│   │   └── script.py.mako
+│   ├── models\
+│   ├── tests\
+│   │   └── __init__.py
+│   └── alembic.ini
+├── django_ui\
+│   ├── config\
+│   │   ├── asgi.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   ├── wsgi.py
+│   │   └── __init__.py
+│   ├── core\
+│   │   ├── migrations\
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── core\
+│   │   │       ├── base.html
+│   │   │       ├── footer.html
+│   │   │       └── nav_bar.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── doc_check\
+│   │   ├── migrations\
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── doc_check\
+│   │   │       └── doc_check.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── doc_compare\
+│   │   ├── migrations\
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── doc_compare\
+│   │   │       └── doc_compare.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── doc_spaces\
+│   │   ├── migrations\
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── doc_spaces\
+│   │   │       └── doc_spaces_list.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── search\
+│   │   ├── migrations\
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── search\
+│   │   │       └── search.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── static\
+│   │   ├── css\
+│   │   │   ├── bootstrap-grid.css
+│   │   │   ├── bootstrap-grid.css.map
+│   │   │   ├── bootstrap-grid.min.css
+│   │   │   ├── bootstrap-grid.min.css.map
+│   │   │   ├── bootstrap-grid.rtl.css
+│   │   │   ├── bootstrap-grid.rtl.css.map
+│   │   │   ├── bootstrap-grid.rtl.min.css
+│   │   │   ├── bootstrap-grid.rtl.min.css.map
+│   │   │   ├── bootstrap-reboot.css
+│   │   │   ├── bootstrap-reboot.css.map
+│   │   │   ├── bootstrap-reboot.min.css
+│   │   │   ├── bootstrap-reboot.min.css.map
+│   │   │   ├── bootstrap-reboot.rtl.css
+│   │   │   ├── bootstrap-reboot.rtl.css.map
+│   │   │   ├── bootstrap-reboot.rtl.min.css
+│   │   │   ├── bootstrap-reboot.rtl.min.css.map
+│   │   │   ├── bootstrap-utilities.css
+│   │   │   ├── bootstrap-utilities.css.map
+│   │   │   ├── bootstrap-utilities.min.css
+│   │   │   ├── bootstrap-utilities.min.css.map
+│   │   │   ├── bootstrap-utilities.rtl.css
+│   │   │   ├── bootstrap-utilities.rtl.css.map
+│   │   │   ├── bootstrap-utilities.rtl.min.css
+│   │   │   ├── bootstrap-utilities.rtl.min.css.map
+│   │   │   ├── bootstrap.css
+│   │   │   ├── bootstrap.css.map
+│   │   │   ├── bootstrap.min.css
+│   │   │   ├── bootstrap.min.css.map
+│   │   │   ├── bootstrap.rtl.css
+│   │   │   ├── bootstrap.rtl.css.map
+│   │   │   ├── bootstrap.rtl.min.css
+│   │   │   └── bootstrap.rtl.min.css.map
+│   │   └── js\
+│   │       ├── bootstrap.bundle.js
+│   │       ├── bootstrap.bundle.js.map
+│   │       ├── bootstrap.bundle.min.js
+│   │       ├── bootstrap.bundle.min.js.map
+│   │       ├── bootstrap.esm.js
+│   │       ├── bootstrap.esm.js.map
+│   │       ├── bootstrap.esm.min.js
+│   │       ├── bootstrap.esm.min.js.map
+│   │       ├── bootstrap.js
+│   │       ├── bootstrap.js.map
+│   │       ├── bootstrap.min.js
+│   │       └── bootstrap.min.js.map
+│   ├── users\
+│   │   ├── migrations\
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── users\
+│   │   │       └── login.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── manage.py
+│   └── structure.txt
+├── docker\
+│   ├── postgres\
+│   │   └── __init__.py
+│   ├── qdrant\
+│   │   └── __init__.py
+│   ├── redis\
+│   │   └── __init__.py
+│   └── __init__.py
+├── docs\
+│   └── __init__.py
+├── scripts\
+│   └── __init__.py
+├── storage\
+│   └── workspaces\
+│       └── 3\
+│           └── documents\
+│               ├── 1\
+│               │   └── rev_1\
+│               │       └── В737_Часть_В.pdf
+│               ├── 10\
+│               │   └── rev_10\
+│               │       └── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 11\
+│               │   └── rev_11\
+│               │       └── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 12\
+│               │   └── rev_12\
+│               │       └── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 13\
+│               │   └── rev_13\
+│               │       └── Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 14\
+│               │   └── rev_14\
+│               │       └── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 15\
+│               │   └── rev_15\
+│               │       └── Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 16\
+│               │   └── rev_16\
+│               │       └── Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 17\
+│               │   └── rev_17\
+│               │       └── Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 18\
+│               │   └── rev_18\
+│               │       └── Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 19\
+│               │   └── rev_19\
+│               │       └── В737_Часть_В.pdf
+│               ├── 2\
+│               │   └── rev_2\
+│               │       └── В737_Часть_В.pdf
+│               ├── 20\
+│               │   └── rev_20\
+│               │       └── В737_Часть_В.pdf
+│               ├── 21\
+│               │   └── rev_21\
+│               │       └── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 22\
+│               │   └── rev_22\
+│               │       └── Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 23\
+│               │   └── rev_23\
+│               │       └── Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               ├── 3\
+│               │   └── rev_3\
+│               │       ├── ''РПП_часть_А-2.pdf
+│               │       └── В737_Часть_В.pdf
+│               ├── 4\
+│               │   └── rev_4\
+│               │       ├── ''РПП_часть_А-2.pdf
+│               │       └── В737_Часть_В.pdf
+│               ├── 5\
+│               │   └── rev_5\
+│               │       ├── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               │       └── В737_Часть_В.pdf
+│               ├── 6\
+│               │   └── rev_6\
+│               │       ├── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               │       └── В737_Часть_В.pdf
+│               ├── 7\
+│               │   └── rev_7\
+│               │       ├── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               │       └── В737_Часть_В.pdf
+│               ├── 8\
+│               │   └── rev_8\
+│               │       ├── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+│               │       └── В737_Часть_В.pdf
+│               └── 9\
+│                   └── rev_9\
+│                       └── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала.pdf
+├── .env
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── progress.md
+├── README.md
+├── requirements.txt
+└── structure.txt
