@@ -1,11 +1,80 @@
-from fastapi import FastAPI
+"""
+LMO_RAG Backend Application
+"""
 
-from app.api.router import api_router
+import logging
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 from app.core.config import settings
+
+# ----- НАСТРОЙКА ЛОГИРОВАНИЯ -----
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler()
+    ]
+)
+logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+# ---------------------------------
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    version=settings.VERSION
+    version=settings.VERSION,
 )
 
-app.include_router(api_router)
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ----- ИМПОРТ И ДИАГНОСТИКА РОУТЕРОВ -----
+print("🔍 Импорт роутеров...")
+from app.api.routes import health, documents, search
+
+print(f"   health.router имеет {len(health.router.routes)} маршрутов")
+print(f"   documents.router имеет {len(documents.router.routes)} маршрутов")
+print(f"   search.router имеет {len(search.router.routes)} маршрутов")
+
+# Подключение роутеров
+app.include_router(health.router)
+app.include_router(documents.router)
+app.include_router(search.router)
+
+# Вывод всех маршрутов после подключения
+print("📌 Зарегистрированные маршруты:")
+for route in app.routes:
+    print(f"   {route.path}")
+
+
+# ----- ПРЯМОЙ ЭНДПОИНТ ДЛЯ ТЕСТА (должен работать) -----
+@app.post("/direct-upload")
+async def direct_upload():
+    print("🔵🔵🔵 Прямой эндпоинт сработал!", flush=True)
+    return {"message": "direct"}
+
+
+@app.get("/")
+async def root():
+    return {"message": "LMO_RAG API is running"}
+
+
+# ----- УПРОЩЁННЫЙ ЭНДПОИНТ ВНУТРИ MAIN ДЛЯ ТЕСТА (если /documents не работает) -----
+# Этот эндпоинт будет доступен по адресу /test-upload
+# и поможет проверить, работает ли загрузка файлов без зависимостей.
+from fastapi import UploadFile, File
+
+@app.post("/test-upload")
+async def test_upload(file: UploadFile = File(...)):
+    print(f"🔵🔵🔵 test-upload: получен файл {file.filename}", flush=True)
+    content = await file.read()
+    return {
+        "filename": file.filename,
+        "size": len(content),
+        "message": "test upload OK"
+    }
