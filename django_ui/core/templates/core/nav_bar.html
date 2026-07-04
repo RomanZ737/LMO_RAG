@@ -1,0 +1,38 @@
+<div class="bg-white border-bottom box-shadow p-3 px-md-4 mb-3">
+    <!-- Верхняя строка: логотип слева, меню пользователя справа -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between">
+        <h5 class="my-0 font-weight-normal">ЛМО Docs</h5>
+        <nav class="d-flex align-items-center gap-2">
+            <div class="dropdown">
+                <a class="btn btn-outline-primary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    {% if user.first_name or user.last_name %}
+                        {{ user.first_name }} {{ user.last_name }}
+                    {% else %}
+                        {{ user.username }}
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end text-start">
+                    <li><a class="dropdown-item" href="#">Профиль</a></li>
+                    <li>
+                        <form method="post" action="{% url 'users:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item text-start" style="border: none; background: none; width: 100%;">Выйти</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Нижняя строка: кнопки навигации, выровненные влево -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+        <a class="btn {% if request.resolver_match.url_name == 'search' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="{% url 'search:search' %}">Поиск</a>
+        <a class="btn {% if request.resolver_match.url_name == 'doc_compare' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="{% url 'doc_compare:doc_compare' %}">Сравнение</a>
+        <a class="btn {% if request.resolver_match.url_name == 'doc_check' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="{% url 'doc_check:doc_check' %}">Проверка</a>
+        <a class="btn {% if request.resolver_match.url_name == 'doc_spaces' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="{% url 'doc_spaces:doc_spaces' %}">Документы</a>
+    </div>
+</div>
