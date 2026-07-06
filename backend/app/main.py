@@ -35,7 +35,7 @@ app.add_middleware(
 
 # ----- ИМПОРТ И ДИАГНОСТИКА РОУТЕРОВ -----
 print("🔍 Импорт роутеров...")
-from app.api.routes import health, documents, search
+from app.api.routes import health, documents, search, pdf, aggregate
 
 print(f"   health.router имеет {len(health.router.routes)} маршрутов")
 print(f"   documents.router имеет {len(documents.router.routes)} маршрутов")
@@ -45,6 +45,9 @@ print(f"   search.router имеет {len(search.router.routes)} маршруто
 app.include_router(health.router)
 app.include_router(documents.router)
 app.include_router(search.router)
+app.include_router(pdf.router)
+
+app.include_router(aggregate.router)
 
 # Вывод всех маршрутов после подключения
 print("📌 Зарегистрированные маршруты:")

@@ -1,9 +1,134 @@
-<!-- home.html -->
-{% extends "core/base.html" %}
-
-{% block title %}Doc Search{% endblock %}
+{% extends 'core/base.html' %}
+{% load static %}
+{% load markdown_extras %}
 
 {% block content %}
-Привет!
-Здесь будет страница поиска
+<div class="container-fluid">
+    <div class="row">
+        <!-- Левая колонка: форма -->
+        <div class="col-md-4">
+            <h4 class="mb-3">Поиск документов</h4>
+            <form method="post" id="search-form">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ form.query.label_tag }}
+                    {{ form.query }}
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.search_type.label_tag }}
+                        {{ form.search_type }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.top_k.label_tag }}
+                        {{ form.top_k }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.workspaces.id_for_label }}" class="form-label">Пространства документов</label>
+                    <select name="{{ form.workspaces.html_name }}" id="workspaces-select" class="form-select" multiple size="6">
+                        {% for ws in form.workspaces.field.queryset %}
+                            <option value="{{ ws.id }}">{{ ws.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="mt-1">
+                        <button type="button" id="select-all-workspaces" class="btn btn-sm btn-secondary">Выбрать все</button>
+                        <button type="button" id="deselect-all-workspaces" class="btn btn-sm btn-secondary">Снять все</button>
+                    </div>
+                </div>
+                <!-- Чекбокс агрегации -->
+                <div class="mb-3 form-check">
+                    {{ form.aggregate }}
+                    <label class="form-check-label" for="{{ form.aggregate.id_for_label }}">
+                        {{ form.aggregate.label }}
+                    </label>
+                </div>
+                {{ form.documents }}
+                <button type="submit" class="btn btn-primary w-100" id="search-button">Найти</button>
+            </form>
+            <!-- Кнопка перехода на историю -->
+            <div class="mt-3">
+                <a href="{% url 'search:history' %}" class="btn btn-outline-secondary w-100">История поиска</a>
+            </div>
+        </div>
+
+        <!-- Правая колонка: документы по пространствам -->
+        <div class="col-md-8">
+            <h4 class="mb-3">Документы в выбранных пространствах</h4>
+            <div id="documents-container">
+                <p class="text-muted">Выберите пространства слева, чтобы увидеть их документы.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Результаты поиска -->
+    {% if results %}
+        <hr>
+        <div id="search-results">
+            <!-- Заголовок сырых результатов -->
+            <div class="d-flex justify-content-between align-items-center">
+                <h4>Сырые результаты поиска</h4>
+                <div>
+                    <button class="btn btn-sm btn-outline-secondary" id="copy-results-btn">Копировать</button>
+                    <button class="btn btn-sm btn-outline-secondary" id="share-results-btn">Поделиться</button>
+                </div>
+            </div>
+
+            <!-- Единый блок сырых результатов -->
+            <div id="raw-results-container" class="mt-3">
+                <div class="collapse {% if aggregate_was_checked %}collapse{% else %}show{% endif %}" id="raw-results-collapse">
+                    <div class="list-group">
+                        {% for item in results %}
+                            <div class="list-group-item">
+                                <p class="mb-1">{{ item.text }}</p>
+                                <small class="text-muted">
+                                    Score: {{ item.score|floatformat:4 }} |
+                                    Document: {{ item.metadata.document_title }} |
+                                    Revision: {{ item.metadata.revision_label }} |
+                                    Pages: {{ item.metadata.page_start }}-{{ item.metadata.page_end }} |
+                                    Section: {{ item.metadata.section_title }}
+                                </small>
+                                <div>
+                                    <a href="/pdf/{{ item.metadata.revision_id }}#page={{ item.metadata.page_start }}" target="_blank" class="btn btn-sm btn-outline-primary">Открыть PDF</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#raw-results-collapse" aria-expanded="false">
+                    {% if aggregate_was_checked %}Показать{% else %}Скрыть{% endif %} сырые результаты
+                </button>
+            </div>
+
+            <!-- Контейнер для агрегированного ответа (будет заполнен через JS) -->
+            <div id="aggregated-container"></div>
+
+            <!-- Кнопка агрегации (если не была выбрана) -->
+            {% if not aggregate_was_checked %}
+                <div class="mt-3">
+                    <button class="btn btn-primary" id="aggregate-results-btn">Агрегировать результаты</button>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Индикатор загрузки (спиннер) -->
+<div id="loading-indicator" style="display: none; text-align: center; padding: 20px;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Загрузка...</span>
+    </div>
+    <p>Выполняется поиск...</p>
+</div>
+
+<!-- Скрытый элемент с данными для JavaScript -->
+{{ results|json_script:"results-data" }}
+
+<!-- Данные для JavaScript: FASTAPI_URL, aggregateData, historyId -->
+<script>
+    const FASTAPI_URL = "{{ FASTAPI_URL }}";
+    const aggregateData = {{ aggregate_data|default:'null'|safe }};
+    const historyId = {{ history_id|default:'null' }};
+</script>
+<script src="{% static 'js/search.js' %}"></script>
 {% endblock %}

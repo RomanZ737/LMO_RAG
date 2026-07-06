@@ -1,6 +1,6 @@
 """
 LM Studio client using official SDK.
-Поддерживает загрузку модели с заданным контекстом (однократно).
+Поддерживает загрузку и выгрузку моделей.
 """
 
 import lmstudio as lms
@@ -11,47 +11,34 @@ from app.core.config import settings
 
 class LMStudioSDKClient:
     def __init__(self):
-        host_port = settings.LMSTUDIO_URL.replace("http://", "")
+        host_port = settings.LMSTUDIO_URL.replace("ws://", "").replace("http://", "")
         self.client = lms.Client(host_port)
-        self.context_length = settings.METADATA_MAX_CONTEXT_TOKENS
-        # Кеш загруженных моделей (model_key -> instance)
-        self._loaded_models = {}
+        self._loaded_models = {}  # {model_key: (instance, context_length)}
 
-    def _get_or_load_model(self, model_key: str):
-        """Возвращает уже загруженную модель или загружает новую (один раз)."""
+    def _get_or_load_model(self, model_key: str, context_length: Optional[int] = None):
         if model_key in self._loaded_models:
-            return self._loaded_models[model_key]
+            instance, loaded_ctx = self._loaded_models[model_key]
+            if context_length is None or loaded_ctx == context_length:
+                return instance
+            else:
+                try:
+                    self.client.llm.unload(model_key)
+                except:
+                    pass
+                del self._loaded_models[model_key]
 
-        # Пытаемся получить уже загруженную в LM Studio модель
-        try:
-            existing_model = self.client.llm.get_model(model_key)
-            if existing_model:
-                print(f"✅ Используем уже загруженную модель: {model_key}")
-                self._loaded_models[model_key] = existing_model
-                return existing_model
-        except Exception:
-            pass
+        if context_length is None:
+            context_length = settings.METADATA_MAX_CONTEXT_TOKENS
 
-        # Загружаем новую модель с нужным контекстом
-        print(f"🚀 Загружаем модель {model_key} с контекстом {self.context_length}...")
-        config = {"contextLength": self.context_length}
+        print(f"🚀 Загружаем модель {model_key} с контекстом {context_length}...")
+        config = {"contextLength": context_length}
         try:
             model = self.client.llm.load_new_instance(model_key, config=config)
-            self._loaded_models[model_key] = model
+            self._loaded_models[model_key] = (model, context_length)
             return model
         except Exception as e:
             print(f"❌ Ошибка загрузки модели: {e}")
             raise
-
-    def unload_model(self, model_key: str) -> None:
-        """Выгружает модель из памяти LM Studio."""
-        try:
-            if model_key in self._loaded_models:
-                self.client.llm.unload(model_key)
-                del self._loaded_models[model_key]
-                print(f"🟢 Модель {model_key} выгружена из памяти")
-        except Exception as e:
-            print(f"⚠️ Ошибка при выгрузке модели {model_key}: {e}")
 
     def chat_complete(
         self,
@@ -60,10 +47,9 @@ class LMStudioSDKClient:
         temperature: float = settings.METADATA_TEMPERATURE,
         max_tokens: int = 400,
         stop: Optional[List[str]] = None,
+        context_length: Optional[int] = None,
     ) -> str:
-        """Отправляет запрос в чат-режиме и возвращает текст ответа."""
-        llm_model = self._get_or_load_model(model)
-
+        llm_model = self._get_or_load_model(model, context_length)
         prediction_config = {
             "temperature": temperature,
             "max_tokens": max_tokens,
@@ -72,5 +58,17 @@ class LMStudioSDKClient:
             prediction_config["stop"] = stop
 
         response = llm_model.respond({"messages": messages}, config=prediction_config)
-
         return response.content.strip()
+
+    def unload_model(self, model_key: str):
+        """Выгружает модель из памяти LM Studio."""
+        if model_key in self._loaded_models:
+            try:
+                self.client.llm.unload(model_key)
+                del self._loaded_models[model_key]
+                print(f"🟢 Модель {model_key} выгружена из памяти")
+            except Exception as e:
+                print(f"⚠️ Ошибка при выгрузке модели {model_key}: {e}")
+
+    def close(self):
+        self.client.close()

@@ -13,6 +13,7 @@
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end text-start">
                     <li><a class="dropdown-item" href="#">Профиль</a></li>
+                    <li><a class="dropdown-item" href="{% url 'search:history' %}">История</a></li>
                     <li>
                         <form method="post" action="{% url 'users:logout' %}">
                             {% csrf_token %}

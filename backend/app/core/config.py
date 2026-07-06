@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     # ========== Qdrant ==========
     QDRANT_HOST: str
     QDRANT_PORT: int
-    QDRANT_COLLECTION_NAME: str = "documents"      # имя коллекции в Qdrant
+    QDRANT_COLLECTION_NAME: str = "documents"
 
     # ========== Redis ==========
     REDIS_HOST: str
@@ -41,9 +41,20 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL_NAME: str = "BAAI/bge-m3"
 
     # ========== RAG Чанкинг ==========
-    RAG_CHUNK_SIZE: int = 500          # размер чанка в символах
-    RAG_CHUNK_OVERLAP: int = 50        # перекрытие между чанками (символы)
-    RAG_MIN_CHUNK_SIZE: int = 100      # минимальный размер чанка (меньше — объединять с соседним)
+    RAG_CHUNK_SIZE: int = 500
+    RAG_CHUNK_OVERLAP: int = 50
+    RAG_MIN_CHUNK_SIZE: int = 100
+
+    # ========== Django data ==========
+    SECRET_KEY: str
+    FASTAPI_URL: str
+
+    # ========== Агрегация (LLM для обработки результатов) ==========
+    AGGREGATION_MODEL: str = "qwen/qwen2.5-vl-7b"  # или "mistral-7b-instruct-v0.3"
+    AGGREGATION_TEMPERATURE: float = 0.3
+    AGGREGATION_MAX_TOKENS: int = 2000
+    AGGREGATION_CONTEXT_FACTOR: float = 1.3   # запас для расчёта контекста
+    AGGREGATION_MAX_CONTEXT_TOKENS: int = 16384  # ограничение на случай больших промптов
 
     # ========== Pydantic ==========
     model_config = SettingsConfigDict(
@@ -53,10 +64,6 @@ class Settings(BaseSettings):
 
     # ========== Вспомогательные методы ==========
     def get_max_prompt_chars(self) -> int:
-        """Возвращает максимальную длину промпта для LLM (в символах)."""
         return int(self.METADATA_MAX_CONTEXT_TOKENS * 0.7 * 4)
-
-    # ========== Django data ==========
-    SECRET_KEY: str
 
 settings = Settings()

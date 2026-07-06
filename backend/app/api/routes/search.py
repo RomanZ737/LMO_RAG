@@ -2,13 +2,14 @@
 Search routes.
 
 Гибридный поиск: семантический (Qdrant) + полнотекстовый (PostgreSQL).
+Поддерживает фильтрацию по нескольким workspace, типам документов и конкретным документам.
 """
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional, List
 from qdrant_client import QdrantClient
-from qdrant_client.http.models import Filter, FieldCondition, MatchValue
+from qdrant_client.http.models import Filter, FieldCondition, MatchValue, MatchAny
 
 from app.services.embeddings.bge_m3_service import BGEM3EmbeddingService
 from app.services.fulltext_search import FullTextSearchService
@@ -23,19 +24,12 @@ router = APIRouter(prefix="/search", tags=["Search"])
 
 # ------------------ Вспомогательная функция для исправления кодировки ------------------
 def _fix_encoding(text: str) -> str:
-    """
-    Попытка исправить кодировку текста, если он пришёл в неправильной кодировке.
-    Если текст уже корректный UTF-8, возвращаем как есть.
-    Иначе пробуем перекодировать из Latin-1 в UTF-8.
-    """
     if not text:
         return text
     try:
-        # Проверяем, можно ли закодировать в UTF-8 без ошибок
         text.encode('utf-8')
         return text
     except UnicodeEncodeError:
-        # Если не удаётся, пробуем декодировать как Latin-1 и затем в UTF-8
         try:
             return text.encode('latin-1').decode('utf-8')
         except Exception:
@@ -47,8 +41,10 @@ class SearchQuery(BaseModel):
     query: str
     top_k: int = 10
     offset: int = 0
-    workspace_id: Optional[int] = None
+    workspace_id: Optional[int] = None            # для обратной совместимости (один ID)
+    workspace_ids: Optional[List[int]] = None     # новый: список ID
     document_type: Optional[str] = None
+    document_ids: Optional[List[int]] = None      # новый: список ID документов
     search_type: str = "hybrid"  # "semantic", "fulltext", "hybrid"
 
 
@@ -84,7 +80,6 @@ def reciprocal_rank_fusion(
         scores[key] = scores.get(key, 0) + 1.0 / (k + rank)
         scores[f"data_{key}"] = {"item": item, "score": score, "source": "fulltext"}
 
-    # Сортируем по объединённому скору
     sorted_keys = sorted(
         [k for k in scores if k.startswith(("semantic_", "fulltext_"))],
         key=lambda x: scores[x],
@@ -98,7 +93,6 @@ def reciprocal_rank_fusion(
             data = scores[data_key]
             item = data["item"]
             if data["source"] == "semantic":
-                # item из Qdrant
                 payload = item.get("payload", {})
                 results.append({
                     "text": _fix_encoding(payload.get("text", "")),
@@ -106,7 +100,6 @@ def reciprocal_rank_fusion(
                     "metadata": payload
                 })
             else:
-                # item из PostgreSQL
                 results.append({
                     "text": _fix_encoding(item.get("text", "")),
                     "score": data["score"],
@@ -134,19 +127,39 @@ async def search(
                 port=settings.QDRANT_PORT,
             )
 
+            # --- Формируем фильтр для Qdrant ---
             must_conditions = []
-            if search_query.workspace_id is not None:
+
+            # Поддержка как одного workspace_id, так и списка workspace_ids
+            if search_query.workspace_ids:
+                # Если передан список, используем его
+                must_conditions.append(
+                    FieldCondition(
+                        key="workspace_id",
+                        match=MatchAny(any=search_query.workspace_ids),
+                    )
+                )
+            elif search_query.workspace_id is not None:
+                # Иначе используем одиночный (для обратной совместимости)
                 must_conditions.append(
                     FieldCondition(
                         key="workspace_id",
                         match=MatchValue(value=search_query.workspace_id),
                     )
                 )
-            if search_query.document_type is not None:
+
+            if search_query.document_type:
                 must_conditions.append(
                     FieldCondition(
                         key="document_type",
                         match=MatchValue(value=search_query.document_type),
+                    )
+                )
+            if search_query.document_ids:
+                must_conditions.append(
+                    FieldCondition(
+                        key="document_id",
+                        match=MatchAny(any=search_query.document_ids),
                     )
                 )
 
@@ -168,10 +181,14 @@ async def search(
         fulltext_results = []
         if search_query.search_type in ("fulltext", "hybrid"):
             fts = FullTextSearchService(db)
+            # Передаём workspace_ids (если есть), document_ids и т.д.
             items, total = await fts.search(
                 query=search_query.query,
-                workspace_id=search_query.workspace_id,
+                workspace_ids=search_query.workspace_ids or (
+                    [search_query.workspace_id] if search_query.workspace_id else None
+                ),
                 document_type=search_query.document_type,
+                document_ids=search_query.document_ids,
                 limit=search_query.top_k,
                 offset=search_query.offset,
             )

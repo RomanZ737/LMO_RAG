@@ -130,7 +130,7 @@ CACHES = {
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 AUTH_USER_MODEL = 'users.CustomUser'
@@ -138,3 +138,6 @@ AUTH_USER_MODEL = 'users.CustomUser'
 LOGIN_URL = 'users:login'
 LOGOUT_REDIRECT_URL = 'users:login.html'
 LOGIN_REDIRECT_URL = 'core:home.html'
+
+# URL FastAPI (берём из общего конфига)
+FASTAPI_URL = lmo_settings.FASTAPI_URL
