@@ -1,6 +1,22 @@
 // static/js/search.js
 
 document.addEventListener('DOMContentLoaded', function() {
+    // ---------- Вспомогательная функция для получения CSRF-токена ----------
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
     // ---------- Элементы DOM ----------
     const workspacesSelect = document.getElementById('workspaces-select');
     const documentsContainer = document.getElementById('documents-container');
@@ -15,6 +31,20 @@ document.addEventListener('DOMContentLoaded', function() {
     const aggregateBtn = document.getElementById('aggregate-results-btn');
 
     let selectedDocs = new Set();
+
+    // ---------- Функция сохранения агрегированного ответа в историю ----------
+    function saveAggregatedResponse(historyId, htmlContent) {
+    if (!historyId) return;
+    const csrftoken = getCookie('csrftoken');
+    fetch(`/history/save_aggregated/${historyId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify({ aggregated_response: htmlContent })
+    }).catch(err => console.warn('Ошибка сохранения агрегированного ответа:', err));
+    }
 
     // ---------- Функции для работы с документами ----------
     function updateHiddenDocs() {
@@ -205,7 +235,6 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             return;
         }
-        // Удаляем старые результаты
         const oldResults = document.getElementById('search-results');
         if (oldResults) oldResults.remove();
         searchButton.disabled = true;
@@ -213,22 +242,23 @@ document.addEventListener('DOMContentLoaded', function() {
         loadingIndicator.style.display = 'block';
     });
 
-    // ---------- Копирование результатов ----------
+    // ---------- Копирование и поделиться для сырых результатов ----------
     if (copyResultsBtn) {
         copyResultsBtn.addEventListener('click', function() {
-            const rawResults = document.getElementById('raw-results');
-            if (rawResults) {
-                const text = rawResults.innerText;
+            const rawContainer = document.getElementById('raw-results-container');
+            if (rawContainer) {
+                const text = rawContainer.innerText;
                 navigator.clipboard.writeText(text).then(() => {
-                    alert('Результаты скопированы в буфер обмена');
+                    alert('Сырые результаты скопированы в буфер обмена');
                 }).catch(err => {
                     alert('Ошибка копирования: ' + err);
                 });
+            } else {
+                alert('Не найден контейнер с сырыми результатами.');
             }
         });
     }
 
-    // ---------- Поделиться (заглушка) ----------
     if (shareResultsBtn) {
         shareResultsBtn.addEventListener('click', function() {
             alert('Функция "Поделиться" будет реализована позже.');
@@ -294,20 +324,40 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.disabled = false;
                 button.innerHTML = 'Агрегировать результаты';
                 const container = document.getElementById('aggregated-container');
-                if (container) {
-                    const htmlContent = data.aggregated_answer_html || data.aggregated_answer || 'Ответ не получен.';
-                    container.innerHTML = `
-                        <div class="mt-3">
+                let htmlContent = data.aggregated_answer_html || data.aggregated_answer || 'Ответ не получен.';
+
+                // Заменяем ссылки на PDF на viewer-ссылку через прокси и с параметром search = текст чанка
+                htmlContent = htmlContent.replace(/href="\/pdf\/(\d+)(?:#page=(\d+))?/g, (match, id, page) => {
+                    const pageParam = page ? `&page=${page}` : '';
+                    const result = results.find(r => r.metadata?.revision_id == id);
+                    const searchText = result ? result.text : query;
+                    return `href="/static/pdfjs/web/viewer.html?file=/pdf-proxy/${id}/&search=${encodeURIComponent(searchText)}${pageParam}"`;
+                });
+                htmlContent = htmlContent.replace(/<a /g, '<a target="_blank" ');
+
+                container.innerHTML = `
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5>Агрегированный ответ</h5>
-                            <div class="card">
-                                <div class="card-body">
-                                    ${htmlContent}
-                                </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-secondary copy-aggregated-btn">Копировать</button>
+                                <button class="btn btn-sm btn-outline-secondary share-aggregated-btn">Поделиться</button>
                             </div>
                         </div>
-                    `;
-                }
+                        <div class="card border-success">
+                            <div class="card-body bg-light">
+                                ${htmlContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
                 button.style.display = 'none';
+                attachAggregatedButtons();
+
+                // Сохраняем агрегированный ответ в историю
+                if (historyId) {
+                    saveAggregatedResponse(historyId, htmlContent);
+                }
             })
             .catch(error => {
                 console.error('Ошибка агрегации:', error);
@@ -318,9 +368,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ---------- Автоматическая агрегация после загрузки страницы ----------
-    if (typeof aggregateData !== 'undefined' && aggregateData && historyId) {
-        // Показываем индикатор загрузки для агрегации
+    // ---------- Автоматическая агрегация после загрузки ----------
+    if (aggregateData && historyId) {
         if (loadingIndicator) {
             loadingIndicator.style.display = 'block';
             loadingIndicator.innerHTML = '<p>Выполняется агрегация результатов...</p>';
@@ -338,26 +387,42 @@ document.addEventListener('DOMContentLoaded', function() {
             return response.json();
         })
         .then(data => {
-            // Скрываем индикатор
             if (loadingIndicator) {
                 loadingIndicator.style.display = 'none';
             }
-            // Вставляем агрегированный ответ
             const container = document.getElementById('aggregated-container');
-            if (container) {
-                const htmlContent = data.aggregated_answer_html || data.aggregated_answer || 'Ответ не получен.';
-                container.innerHTML = `
-                    <div class="mt-3">
+            let htmlContent = data.aggregated_answer_html || data.aggregated_answer || 'Ответ не получен.';
+
+            htmlContent = htmlContent.replace(/href="\/pdf\/(\d+)(?:#page=(\d+))?/g, (match, id, page) => {
+                const pageParam = page ? `&page=${page}` : '';
+                const result = aggregateData.results ? aggregateData.results.find(r => r.metadata?.revision_id == id) : null;
+                const searchText = result ? result.text : (aggregateData.query || '');
+                return `href="/static/pdfjs/web/viewer.html?file=/pdf-proxy/${id}/&search=${encodeURIComponent(searchText)}${pageParam}"`;
+            });
+            htmlContent = htmlContent.replace(/<a /g, '<a target="_blank" ');
+
+            container.innerHTML = `
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5>Агрегированный ответ</h5>
-                        <div class="card">
-                            <div class="card-body">
-                                ${htmlContent}
-                            </div>
+                        <div>
+                            <button class="btn btn-sm btn-outline-secondary copy-aggregated-btn">Копировать</button>
+                            <button class="btn btn-sm btn-outline-secondary share-aggregated-btn">Поделиться</button>
                         </div>
                     </div>
-                `;
+                    <div class="card border-success">
+                        <div class="card-body bg-light">
+                            ${htmlContent}
+                        </div>
+                    </div>
+                </div>
+            `;
+            attachAggregatedButtons();
+
+            // Сохраняем агрегированный ответ в историю
+            if (historyId) {
+                saveAggregatedResponse(historyId, htmlContent);
             }
-            // Обновить историю можно будет через отдельный эндпоинт (опционально)
         })
         .catch(error => {
             console.error('Ошибка агрегации:', error);
@@ -365,6 +430,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 loadingIndicator.innerHTML = '<p class="text-danger">Ошибка агрегации. Попробуйте позже.</p>';
             }
         });
+    }
+
+    // ---------- Обработчики для кнопок агрегированного ответа ----------
+    function attachAggregatedButtons() {
+        const copyAggBtn = document.querySelector('.copy-aggregated-btn');
+        if (copyAggBtn) {
+            copyAggBtn.addEventListener('click', function() {
+                const cardBody = document.querySelector('#aggregated-container .card-body');
+                if (cardBody) {
+                    const text = cardBody.innerText;
+                    navigator.clipboard.writeText(text).then(() => {
+                        alert('Агрегированный ответ скопирован в буфер обмена');
+                    }).catch(err => {
+                        alert('Ошибка копирования: ' + err);
+                    });
+                } else {
+                    alert('Не найден текст для копирования.');
+                }
+            });
+        }
+        const shareAggBtn = document.querySelector('.share-aggregated-btn');
+        if (shareAggBtn) {
+            shareAggBtn.addEventListener('click', function() {
+                alert('Функция "Поделиться" будет реализована позже.');
+            });
+        }
     }
 
     // ---------- Инициализация ----------

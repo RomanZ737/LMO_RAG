@@ -1,6 +1,10 @@
 from pathlib import Path
 import sys
 import os
+import mimetypes
+
+mimetypes.add_type('application/javascript', '.mjs')
+
 
 # Добавляем путь к папке backend, чтобы импортировать app.core.config
 BASE_DIR = Path(__file__).resolve().parent.parent

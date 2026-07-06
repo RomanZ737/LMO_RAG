@@ -2,6 +2,7 @@
 PDF routes.
 
 Эндпоинт для получения PDF-файла по ID ревизии.
+Отдаёт файл с заголовком inline для встраивания в браузер.
 """
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -37,9 +38,11 @@ async def get_pdf(
     if not pdf_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
 
-    # Отдаём файл с правильным MIME-типом
+    # Отдаём файл с inline-заголовком, используя параметр filename
+    # FastAPI сам закодирует имя файла в UTF-8
     return FileResponse(
         path=pdf_path,
         filename=revision.file_name,
-        media_type="application/pdf"
+        media_type="application/pdf",
+        content_disposition_type="inline",
     )
