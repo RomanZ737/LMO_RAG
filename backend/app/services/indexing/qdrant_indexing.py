@@ -2,12 +2,14 @@ import uuid
 import json
 import logging
 from typing import List, Dict, Any
-from qdrant_client import QdrantClient
-from qdrant_client.http.models import PointStruct, VectorParams, Distance
+import time
+
 
 from app.core.config import settings
 from app.services.embeddings.bge_m3_service import BGEM3EmbeddingService
 from app.services.chunking.chunking_service import ChunkingService
+from qdrant_client import QdrantClient
+from qdrant_client.http.models import Filter, FieldCondition, MatchValue, PointStruct, VectorParams, Distance
 
 logger = logging.getLogger(__name__)
 
@@ -93,15 +95,20 @@ class QdrantIndexingService:
         return total
 
     def delete_document(self, document_id: int, revision_id: int) -> None:
-        self.client.delete(
-            collection_name=self.collection_name,
-            points_selector={
-                "filter": {
-                    "must": [
-                        {"key": "document_id", "match": {"value": document_id}},
-                        {"key": "revision_id", "match": {"value": revision_id}},
+        """Удаляет все чанки документа по document_id и revision_id."""
+        start = time.time()
+        try:
+            self.client.delete(
+                collection_name=self.collection_name,
+                points_selector=Filter(
+                    must=[
+                        FieldCondition(key="document_id", match=MatchValue(value=document_id)),
+                        FieldCondition(key="revision_id", match=MatchValue(value=revision_id)),
                     ]
-                }
-            }
-        )
-        log_info(f"🗑️ Удалены чанки для документа {document_id}, ревизия {revision_id}")
+                )
+            )
+            elapsed = time.time() - start
+            print(f"🗑️ Удалены чанки для документа {document_id}, ревизия {revision_id} (за {elapsed:.2f}с)")
+        except Exception as e:
+            print(f"❌ Ошибка при удалении из Qdrant: {e}")
+            raise

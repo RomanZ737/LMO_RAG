@@ -1,9 +1,129 @@
-<!-- home.html -->
-{% extends "core/base.html" %}
-
-{% block title %}Doc Spaces{% endblock %}
+{% extends 'core/base.html' %}
+{% load static %}
+{% load markdown_extras %}
 
 {% block content %}
-Привет!
-Здесь будет страница с пространствами документов
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Пространства документов</h2>
+        <a href="{% url 'doc_spaces:create' %}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-plus"></i> Создать пространство</a>
+    </div>
+
+    <!-- Сортировка -->
+    <div class="mb-3">
+        <span class="me-2">Сортировать по:</span>
+
+        <!-- Кнопка для даты (переключает направление) -->
+        {% if current_sort == 'date_desc' %}
+            <a href="?sort=date_asc" class="btn btn-sm
+            {% if current_sort == 'date_desc' or current_sort == 'date_asc' %}btn-primary{% else %}btn-outline-secondary
+            {% endif %}">
+                <i class="bi bi-arrow-up"></i> Дата
+            </a>
+        {% else %}
+
+            <a href="?sort=date_desc" class="btn btn-sm
+            {% if current_sort == 'date_desc' or current_sort == 'date_asc' %}btn-primary{% else %}btn-outline-secondary
+            {% endif %}">
+                <i class="bi bi-arrow-down"></i> Дата
+            </a>
+        {% endif %}
+
+        <!-- Кнопка для названия (переключает направление) -->
+        {% if current_sort == 'name_asc' %}
+            <a href="?sort=name_desc" class="btn btn-sm
+            {% if current_sort == 'name_desc' or current_sort == 'name_asc' %}btn-primary{% else %}btn-outline-secondary
+            {% endif %}">
+                 Я–А
+            </a>
+        {% else %}
+            {# current_sort == 'name_desc' или другое #}
+            <a href="?sort=name_asc" class="btn btn-sm {% if current_sort == 'name_desc' or current_sort == 'name_asc' %}btn-primary{% else %}btn-outline-secondary
+            {% endif %}">
+                 А–Я
+            </a>
+        {% endif %}
+    </div>
+
+
+    {% if doc_spaces %}
+        {% for space in doc_spaces %}
+            <div class="card mb-3">
+                <!-- Шапка -->
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>{{ space.name }}</strong>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-secondary me-2">{{ space.updated_at|date:"d.m.Y H:i" }}</span>
+                        {% if user == space.owner or user.is_superuser %}
+                            <button class="btn m-1 btn-secondary btn-sm edit-space-btn" data-id="{{ space.id }}" data-name="{{ space.name }}">Редактировать</button>
+                            <button class="btn m-1 btn-danger btn-sm delete-space-btn" data-id="{{ space.id }}" data-name="{{ space.name }}">Удалить</button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <p>
+                        Тип пространства: <span class="badge bg-info">{{ space.get_workspace_type_display }}</span>
+                        Документов: <span class="badge bg-success">{{ space.doc_count }}</span>
+                    </p>
+
+                    <!-- Кнопка показа документов -->
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#docs-{{ space.id }}">
+        Показать документы
+    </button>
+</div>
+
+<!-- Список документов (группировка по title) -->
+<div class="collapse mt-3" id="docs-{{ space.id }}">
+    {% if space.doc_count > 0 %}
+        {% regroup space.documents.all by title as doc_list %}
+        <ul class="list-group">
+            {% for group in doc_list %}
+                {% with doc=group.list|first %}
+                    {% with last_rev=doc.revisions.all|dictsortreversed:"effective_date"|first %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ doc.title }}</strong>
+                                <span class="badge bg-info ms-2">{{ doc.get_document_type_display }}</span>
+                                <span class="badge bg-secondary ms-2">Ревизий: {{ doc.revisions.count }}</span>
+                            </div>
+                            <a href="/static/pdfjs/web/viewer.html?file=/pdf-proxy/{{ last_rev.id }}/" target="_blank" class="btn btn-sm btn-outline-primary">
+                                Открыть актуальную ревизию
+                            </a>
+                        </li>
+                    {% endwith %}
+                {% endwith %}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">В этом пространстве нет документов.</p>
+    {% endif %}
+</div>
+                </div>
+            </div>
+        {% endfor %}
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page=1&sort={{ current_sort }}">&laquo; Первая</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ current_sort }}">Предыдущая</a></li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ current_sort }}">Следующая</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&sort={{ current_sort }}">Последняя &raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <p>У вас пока нет пространств документов. Создайте первое!</p>
+    {% endif %}
+</div>
+
+<script src="{% static 'js/doc_space_list.js' %}"></script>
 {% endblock %}

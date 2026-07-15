@@ -33,7 +33,10 @@
            href="{% url 'doc_compare:doc_compare' %}">Сравнение</a>
         <a class="btn {% if request.resolver_match.url_name == 'doc_check' %}btn-primary{% else %}btn-outline-primary{% endif %}"
            href="{% url 'doc_check:doc_check' %}">Проверка</a>
-        <a class="btn {% if request.resolver_match.url_name == 'doc_spaces' %}btn-primary{% else %}btn-outline-primary{% endif %}"
-           href="{% url 'doc_spaces:doc_spaces' %}">Документы</a>
+        <a class="btn {% if request.resolver_match.url_name == 'doc_spaces/list' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="{% url 'doc_spaces:list' %}">Пространства</a>
+        <a href="{% url 'search:history' %}" class="btn {% if request.resolver_match.view_name == 'search:history' %}btn-primary{% else %}btn-outline-primary{% endif %}">История</a>
+        <a href="{% url 'doc_spaces:create' %}" class="btn {% if request.resolver_match.view_name == 'doc_spaces:create' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            <i class="bi bi-file-earmark-plus"></i> Создать пространство</a>
     </div>
 </div>

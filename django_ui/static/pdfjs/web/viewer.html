@@ -1216,68 +1216,95 @@ See https://github.com/adobe-type-tools/cmap-resources
     <!-- outerContainer -->
     <div id="printContainer"></div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const pageParam = urlParams.get('page');
-        const searchParam = urlParams.get('search');
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Получаем параметры из URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const pageParam = urlParams.get('page');
+    const searchParam = urlParams.get('search');
 
-        function applyParams() {
-            // Переход на страницу
-            if (pageParam) {
-                const pageNumber = parseInt(pageParam, 10);
-                if (!isNaN(pageNumber) && pageNumber > 0) {
-                    PDFViewerApplication.pdfViewer.currentPageNumber = pageNumber;
-                }
-            }
+    // Если нет параметра page — ничего не делаем (search игнорируем)
+    if (!pageParam) return;
 
-            // Поиск и подсветка через eventBus
-            if (searchParam) {
-                setTimeout(function() {
-                    try {
-                        // Используем eventBus для отправки события find
-                        if (PDFViewerApplication.eventBus) {
-                            PDFViewerApplication.eventBus.dispatch('find', {
-                                query: searchParam,
-                                highlightAll: true,
-                                caseSensitive: false,
-                                entireWord: false,
-                                findPrevious: false
-                            });
-                            console.log('Event dispatched via eventBus');
-                        } else {
-                            // Fallback через findBar
-                            const findBar = PDFViewerApplication.findBar;
-                            if (findBar) {
-                                const input = document.getElementById('findInput');
-                                if (input) {
-                                    input.value = searchParam;
-                                    input.dispatchEvent(new Event('input', { bubbles: true }));
-                                    if (typeof findBar.find === 'function') {
-                                        findBar.find();
-                                    } else if (typeof findBar.update === 'function') {
-                                        findBar.update();
-                                    }
-                                }
-                            }
-                        }
-                    } catch(e) {
-                        console.warn('Search error:', e);
-                    }
-                }, 800);
-            }
+    let applied = false; // флаг, чтобы применить только один раз
+
+    function applyPage() {
+        const app = window.PDFViewerApplication;
+        if (!app || !app.initialized || !app.pdfDocument) {
+            return false; // ещё не готово
         }
 
-        document.addEventListener('pagesinit', function() {
-            applyParams();
-        });
+        const pageNum = parseInt(pageParam, 10);
+        if (isNaN(pageNum) || pageNum < 1 || pageNum > app.pagesCount) {
+            return true; // страница невалидна, но считаем, что применено
+        }
 
-        setTimeout(function() {
-            if (pageParam || searchParam) {
-                applyParams();
+        // Переход на страницу через scrollPageIntoView (более надёжно)
+        if (app.pdfViewer && typeof app.pdfViewer.scrollPageIntoView === 'function') {
+            app.pdfViewer.scrollPageIntoView({ pageNumber: pageNum });
+        } else {
+            // fallback
+            app.page = pageNum;
+        }
+
+        // Применяем поиск, если есть, но только после перехода
+        if (searchParam && app.findController) {
+            // Небольшая задержка, чтобы страница успела отрисоваться
+            setTimeout(() => {
+                try {
+                    app.findController.executeCommand('find', {
+                        query: decodeURIComponent(searchParam),
+                        highlightAll: true,
+                        findPrevious: false,
+                        caseSensitive: false,
+                        entireWord: false,
+                        matchDiacritics: false
+                    });
+                } catch (e) {
+                    // игнорируем ошибки поиска
+                }
+            }, 300);
+        }
+
+        return true;
+    }
+
+    // Основная стратегия: дождаться события 'pagesinit' (гарантирует, что все страницы загружены)
+    document.addEventListener('pagesinit', function onPagesInit() {
+        if (!applied) {
+            applied = applyPage();
+            if (applied) {
+                document.removeEventListener('pagesinit', onPagesInit);
             }
-        }, 300);
+        }
     });
+
+    // Также используем таймер с проверкой, если событие не сработало
+    let attempts = 0;
+    const maxAttempts = 20; // 2 секунды при интервале 100 мс
+    const interval = setInterval(function() {
+        if (applied) {
+            clearInterval(interval);
+            return;
+        }
+        attempts++;
+        if (applyPage()) {
+            applied = true;
+            clearInterval(interval);
+            console.log('Page applied via interval.');
+        } else if (attempts >= maxAttempts) {
+            clearInterval(interval);
+            console.warn('Could not apply page after max attempts.');
+        }
+    }, 100);
+
+    // Дополнительно: если документ уже загружен до событий, применяем немедленно
+    if (window.PDFViewerApplication && PDFViewerApplication.initialized && PDFViewerApplication.pdfDocument) {
+        if (!applied) {
+            applied = applyPage();
+        }
+    }
+});
 </script>
   </body>
 </html>

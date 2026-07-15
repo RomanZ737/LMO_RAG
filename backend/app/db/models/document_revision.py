@@ -13,15 +13,19 @@ Document revision model.
 
 from datetime import date
 
-from sqlalchemy import Date
-from sqlalchemy import ForeignKey
-from sqlalchemy import Integer
-from sqlalchemy import String
+from sqlalchemy import (
+                Date,
+                ForeignKey,
+                Integer,
+                String,
+                Column,
+        )
 
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
 from app.db.models.base_model import BaseModel
+from app.db.enums.processing_status import ProcessingStatus
 
 
 class DocumentRevision(BaseModel):
@@ -76,5 +80,11 @@ class DocumentRevision(BaseModel):
 
     created_by: Mapped[int] = mapped_column(
         ForeignKey("users.id"),
+        nullable=False
+    )
+
+    processing_status = Column(
+        String(20),
+        default=ProcessingStatus.PENDING.value,
         nullable=False
     )

@@ -5,7 +5,7 @@ LMO_RAG Backend Application
 import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from app.api.routes import workspaces
 from app.core.config import settings
 
 # ----- НАСТРОЙКА ЛОГИРОВАНИЯ -----
@@ -46,8 +46,9 @@ app.include_router(health.router)
 app.include_router(documents.router)
 app.include_router(search.router)
 app.include_router(pdf.router)
-
 app.include_router(aggregate.router)
+
+app.include_router(workspaces.router)
 
 # Вывод всех маршрутов после подключения
 print("📌 Зарегистрированные маршруты:")

@@ -1,0 +1,350 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <!-- Форма редактирования пространства -->
+    <div class="col-md-12">
+        <div class="card m-1">
+            <div class="card-header">
+                <h4>{% if object %}Редактировать пространство{% else %}Создать пространство{% endif %}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <div class="d-flex flex-column gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary w-100">
+        {% if object %}Сохранить{% else %}Создать{% endif %}
+    </button>
+    <a href="{% url 'doc_spaces:list' %}" class="btn btn-secondary w-100">Отмена</a>
+
+</div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Управление документами (только для существующего пространства) -->
+    {% if object %}
+    <div class="col-md-12">
+        <div class="card m-1">
+            <div class="card-header">
+                <h4>Загрузить файл</h4>
+            </div>
+            <div class="card-body">
+                <!-- Форма загрузки -->
+<h5 class="text-info">Атрибуты документа</h5>
+<form id="upload-form" enctype="multipart/form-data" data-workspace-id="{{ object.id }}">
+    {% csrf_token %}
+
+    <div class="row mb-3">
+    <div class="col-sm-6">
+        <label for="{{ upload_form.document_title.id_for_label }}" class="form-label">{{ upload_form.document_title.label }}</label>
+        {{ upload_form.document_title }}
+        {% if upload_form.document_title.errors %}
+            <div class="invalid-feedback d-block">{{ upload_form.document_title.errors }}</div>
+        {% endif %}
+    </div>
+
+    <div class="col-sm-6">
+        <label for="{{ upload_form.document_type.id_for_label }}" class="form-label">{{ upload_form.document_type.label }}</label>
+        {{ upload_form.document_type }}
+        {% if upload_form.document_type.errors %}
+            <div class="invalid-feedback d-block">{{ upload_form.document_type.errors }}</div>
+        {% endif %}
+    </div>
+</div>
+
+
+<div class="row mb-3">
+    <div class="col-sm-6">
+        <label for="{{ upload_form.document_code.id_for_label }}" class="form-label">{{ upload_form.document_code.label }}</label>
+        {{ upload_form.document_code }}
+        {% if upload_form.document_code.errors %}
+            <div class="invalid-feedback d-block">{{ upload_form.document_code.errors }}</div>
+        {% endif %}
+    </div>
+
+    <div class="col-sm-6">
+        <label for="{{ upload_form.aircraft_type.id_for_label }}" class="form-label">{{ upload_form.aircraft_type.label }}</label>
+        {{ upload_form.aircraft_type }}
+        {% if upload_form.aircraft_type.errors %}
+            <div class="invalid-feedback d-block">{{ upload_form.aircraft_type.errors }}</div>
+        {% endif %}
+    </div>
+</div>
+
+
+     <hr class="border border-secondary border-2">
+    <h5 class="text-info">Атрибуты ревизии</h5>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="{{ upload_form.revision_number.id_for_label }}" class="form-label">{{ upload_form.revision_number.label }}</label>
+            {{ upload_form.revision_number }}
+            {% if upload_form.revision_number.errors %}
+                <div class="invalid-feedback d-block">{{ upload_form.revision_number.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="{{ upload_form.revision_label.id_for_label }}" class="form-label">{{ upload_form.revision_label.label }}</label>
+            {{ upload_form.revision_label }}
+            <small class="text-muted">{{ upload_form.revision_label.help_text }}</small>
+            {% if upload_form.revision_label.errors %}
+                <div class="invalid-feedback d-block">{{ upload_form.revision_label.errors }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mb-3 col-2">
+        <label for="{{ upload_form.effective_date.id_for_label }}" class="form-label">{{ upload_form.effective_date.label }}</label>
+        {{ upload_form.effective_date }}
+        {% if upload_form.effective_date.errors %}
+            <div class="invalid-feedback d-block">{{ upload_form.effective_date.errors }}</div>
+        {% endif %}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ upload_form.file.id_for_label }}" class="form-label">{{ upload_form.file.label }}</label>
+        {{ upload_form.file }}
+        {% if upload_form.file.errors %}
+            <div class="invalid-feedback d-block">{{ upload_form.file.errors }}</div>
+        {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary col-12" id="upload-btn">Загрузить</button>
+</form>
+            </div>
+
+                <div class="col-md-12">
+        <div class="card m-1">
+            <div class="card-header">
+                <h4>Загруженные документы</h4>
+            </div>
+            <div class="card-body">
+                <!-- Список документов -->
+
+<div id="upload-status" class="mt-2"></div>
+
+                <div id="documents-list">
+                    {% if documents %}
+                        <ul class="list-group">
+                            {% for doc in documents %}
+                                <li class="list-group-item doc-item">
+                                    <div class="d-flex justify-content-between align-items-center doc-header">
+    <div>
+        <button class="btn btn-sm btn-outline-secondary me-2 toggle-revisions-btn"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#revisions-{{ doc.id }}"
+                aria-expanded="false"
+                aria-controls="revisions-{{ doc.id }}">
+            <i class="bi bi-plus-circle"></i>
+        </button>
+        <strong>{{ doc.title }}</strong>
+        <span class="badge bg-info ms-2">{{ doc.get_document_type_display }}</span>
+        <span class="badge bg-secondary ms-2">Ревизий: {{ doc.revisions.count }}</span>
+    </div>
+    <div>
+        <button class="btn btn-sm btn-outline-secondary edit-doc-btn me-1"
+                data-doc-id="{{ doc.id }}"
+                data-doc-title="{{ doc.title }}"
+                data-doc-type="{{ doc.document_type }}"
+                data-doc-code="{{ doc.document_code|default:'' }}"
+                data-doc-aircraft="{{ doc.aircraft_type|default:'' }}">
+            <i class="bi bi-pencil"></i>
+        </button>
+        <button class="btn btn-sm btn-danger delete-doc-btn"
+                data-doc-id="{{ doc.id }}"
+                data-doc-title="{{ doc.title }}">
+            <i class="bi bi-trash"></i>
+        </button>
+    </div>
+</div>
+                                    <hr class="border border-secondary border-2">
+                                    <!-- Список ревизий (свёрнут по умолчанию) -->
+                                    <div class="collapse" id="revisions-{{ doc.id }}">
+                                        <ul class="list-unstyled mt-2 ps-4">
+                                            {% if doc.revisions.all %}
+                                                {% for rev in doc.revisions.all %}
+                                                    <li class="d-flex justify-content-between align-items-center py-1 border-bottom revision-item">
+                                                        <span>
+                                                            <a href="/static/pdfjs/web/viewer.html?file=/pdf-proxy/{{ rev.id }}/" target="_blank">
+                                                                {{ rev.revision_label }}
+                                                            </a>
+                                                            <span class="badge bg-secondary revision-number-badge">№{{ rev.revision_number|default:"—" }}</span>
+                                                            <span class="badge bg-secondary">{{ rev.page_count }} стр.</span>
+                                                        </span>
+                                                        <span class="badge status-badge"
+                                                              data-revision-id="{{ rev.id }}"
+                                                              data-status="{{ rev.processing_status }}">
+                                                            {% if rev.processing_status == 'PROCESSING' %}
+                                                                <i class="bi bi-arrow-repeat text-primary" style="display: inline-block; animation: spin 1s linear infinite;">
+                                                                </i><span class="badge bg-secondary m-2">обработка</span>
+                                                            {% elif rev.processing_status == 'COMPLETED' %}
+                                                                <span class="badge bg-success">✓ Готов</span>
+                                                            {% elif rev.processing_status == 'FAILED' %}
+                                                                <span class="badge bg-danger">✗ Ошибка</span>
+                                                            {% else %}
+                                                                <span class="badge bg-warning">В очереди</span>
+                                                            {% endif %}
+                                                        </span>
+                                                        <div>
+                                                            <!-- КНОПКА РЕДАКТИРОВАНИЯ РЕВИЗИИ (карандаш) -->
+                                                                   <button class="btn btn-sm btn-outline-secondary edit-revision-btn"
+                                                                        data-revision-id="{{ rev.id }}"
+                                                                        data-revision-label="{{ rev.revision_label }}"
+                                                                        data-effective-date="{{ rev.effective_date|date:'Y-m-d' }}"
+                                                                        data-revision-number="{{ rev.revision_number|default:'' }}"
+                                                                          {% if rev.processing_status != 'COMPLETED' %}disabled{% endif %}>
+                                                                        <i class="bi bi-pencil"></i>
+                                                                </button>
+                                                            <!-- Кнопка удаления ревизии -->
+                                                                    <button class="btn btn-sm btn-danger delete-revision-btn"
+                                                                            data-revision-id="{{ rev.id }}"
+                                                                            data-doc-title="{{ doc.title }}"
+                                                                            data-rev-label="{{ rev.revision_label }}"
+                                                                            {% if rev.processing_status != 'COMPLETED' %}disabled{% endif %}>
+                                                                        <i class="bi bi-trash"></i>
+                                                                    </button>
+                                                        </div>
+                                                    </li>
+                                                {% endfor %}
+                                            {% else %}
+                                                <li class="text-muted">Нет ревизий</li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">В этом пространстве нет документов.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Модальное окно редактирования ДОКУМЕНТА -->
+<div class="modal fade" id="editDocumentModal" tabindex="-1" aria-labelledby="editDocumentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editDocumentModalLabel">Редактировать документ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-doc-form">
+                    <input type="hidden" id="edit-doc-id" name="document_id">
+                    <div class="mb-3">
+                        <label for="edit-doc-title" class="form-label">Название</label>
+                        <input type="text" class="form-control" id="edit-doc-title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-doc-type" class="form-label">Тип документа</label>
+                        <select class="form-select" id="edit-doc-type" name="document_type">
+                            {% for value, label in document_type_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-doc-code" class="form-label">Код документа</label>
+                        <input type="text" class="form-control" id="edit-doc-code" name="document_code">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-doc-aircraft" class="form-label">Тип ВС</label>
+                        <input type="text" class="form-control" id="edit-doc-aircraft" name="aircraft_type">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-doc-changes">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования РЕВИЗИИ -->
+<div class="modal fade" id="editRevisionModal" tabindex="-1" aria-labelledby="editRevisionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editRevisionModalLabel">Редактировать ревизию</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-revision-form">
+                    <input type="hidden" id="edit-revision-id" name="revision_id">
+                    <div class="mb-3">
+                        <label for="edit-revision-label" class="form-label">Метка ревизии</label>
+                        <input type="text" class="form-control" id="edit-revision-label" name="revision_label" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-revision-number" class="form-label">Номер ревизии</label>
+                        <input type="number" class="form-control" id="edit-revision-number" name="revision_number">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-effective-date" class="form-label">Действует с/до</label>
+                        <input type="date" class="form-control" id="edit-effective-date" name="effective_date">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="save-revision-changes">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay загрузки (затемнение экрана с индикатором) -->
+<div id="loading-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; color: white;">
+    <div class="spinner-border text-light" role="status" style="width: 4rem; height: 4rem;">
+        <span class="visually-hidden">Загрузка...</span>
+    </div>
+    <p id="loading-message" class="mt-3" style="font-size: 1.2rem;">Выполняется удаление...</p>
+</div>
+
+
+<!-- Подключаем JS для управления документами -->
+    <script>
+    const FASTAPI_URL = "{{ FASTAPI_URL }}";
+    const DOCUMENT_TYPE_MAP = {{ document_type_display_map|safe }};
+</script>
+{% if object %}
+    <script src="{% static 'js/doc_space_update.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Переключение иконки плюс/минус
+            const collapseElements = document.querySelectorAll('.collapse');
+            collapseElements.forEach(function(collapse) {
+                collapse.addEventListener('show.bs.collapse', function() {
+                    const btn = this.closest('.doc-item').querySelector('.toggle-revisions-btn');
+                    if (btn) {
+                        btn.innerHTML = '<i class="bi bi-dash-circle"></i>';
+                    }
+                });
+                collapse.addEventListener('hide.bs.collapse', function() {
+                    const btn = this.closest('.doc-item').querySelector('.toggle-revisions-btn');
+                    if (btn) {
+                        btn.innerHTML = '<i class="bi bi-plus-circle"></i>';
+                    }
+                });
+            });
+        });
+    </script>
+{% endif %}
+<style>
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+
+{% endblock %}

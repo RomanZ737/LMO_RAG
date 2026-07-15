@@ -6,14 +6,17 @@ Document service.
 """
 
 import sys
+import asyncio
 from pathlib import Path
 from typing import List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.db.models import Document, DocumentRevision
+from app.db.enums.processing_status import ProcessingStatus
 from app.services.storage.local_storage import LocalStorageService
 from app.core.config import settings
+
 
 # Принудительный вывод
 def pprint(*args):
@@ -65,47 +68,90 @@ class DocumentService:
         file_content: bytes,
         original_filename: str,
         created_by: int,
+        revision_number: int | None = None,
+        effective_date: str | None = None,
+        document_code: str | None = None,
+        aircraft_type: str | None = None,
     ) -> int:
         pprint("🔵 create_document_revision: начало")
-        doc = Document(
-            workspace_id=workspace_id,
-            title=document_title,
-            document_type=document_type,
-            created_by=created_by,
-        )
-        self.db.add(doc)
-        await self.db.flush()
-        pprint(f"   Документ создан, id={doc.id}")
 
+        # Проверяем существование документа с таким названием
+        stmt = select(Document).where(
+            Document.workspace_id == workspace_id,
+            Document.title == document_title
+        )
+        result = await self.db.execute(stmt)
+        doc = result.scalar_one_or_none()
+
+        if doc:
+            pprint(f"   Документ с названием '{document_title}' уже существует (id={doc.id})")
+            # Обновляем поля, если переданы новые значения
+            if document_code is not None:
+                doc.document_code = document_code
+                pprint(f"   Обновлён document_code: {document_code}")
+            if aircraft_type is not None:
+                doc.aircraft_type = aircraft_type
+                pprint(f"   Обновлён aircraft_type: {aircraft_type}")
+            # Если нужно обновить document_type — можно добавить, но обычно не меняем
+            document_id = doc.id
+        else:
+            # Создаём новый документ
+            doc = Document(
+                workspace_id=workspace_id,
+                title=document_title,
+                document_type=document_type,
+                document_code=document_code or '',
+                aircraft_type=aircraft_type or '',
+                created_by=created_by,
+            )
+            self.db.add(doc)
+            await self.db.flush()
+            document_id = doc.id
+            pprint(f"   Создан новый документ id={document_id}")
+
+        # Преобразуем дату
+        eff_date = None
+        if effective_date:
+            from datetime import datetime
+            eff_date = datetime.strptime(effective_date, "%Y-%m-%d").date()
+
+        # Создаём ревизию
         revision = DocumentRevision(
-            document_id=doc.id,
+            document_id=document_id,
             revision_label=revision_label,
+            revision_number=revision_number,
+            effective_date=eff_date,
             file_name=original_filename,
             file_path="",
             checksum="",
             page_count=0,
             file_size=0,
             created_by=created_by,
+            processing_status=ProcessingStatus.PROCESSING.value,
         )
         self.db.add(revision)
         await self.db.flush()
         pprint(f"   Ревизия создана, id={revision.id}")
 
+        # Сохраняем PDF на диск (синхронно, но оборачиваем в поток)
         pprint("   Сохранение PDF...")
-        file_meta = self.storage.save_pdf(
+        file_meta = await asyncio.to_thread(
+            self.storage.save_pdf,
             file_content=file_content,
             original_filename=original_filename,
             workspace_id=workspace_id,
-            document_id=doc.id,
+            document_id=document_id,
             revision_id=revision.id,
         )
         pprint(f"   PDF сохранён, file_path={file_meta['file_path']}")
 
+        # Обновляем метаданные ревизии
         revision.file_name = file_meta["file_name"]
         revision.file_path = file_meta["file_path"]
         revision.checksum = file_meta["checksum"]
         revision.page_count = file_meta["page_count"]
         revision.file_size = file_meta["file_size"]
+
         await self.db.commit()
         pprint("   Коммит выполнен")
         return revision.id
@@ -130,6 +176,7 @@ async def process_document_after_upload(revision_id: int):
     5. Индексация в Qdrant (чанкинг → эмбеддинги → upsert)
     """
     pprint(f"🚀🚀🚀 Фоновая задача ЗАПУЩЕНА для revision_id={revision_id}")
+
     try:
         async with AsyncSessionLocal() as db:
             # --- Загрузка ревизии ---
@@ -150,7 +197,7 @@ async def process_document_after_upload(revision_id: int):
             # --- 1. Обогащение метаданных ---
             pprint("⏳ Обогащение метаданных через LLM...")
             metadata_enricher = MetadataEnrichmentService()
-            title, keywords = metadata_enricher.enrich_pdf(pdf_path)
+            title, keywords = await asyncio.to_thread(metadata_enricher.enrich_pdf, pdf_path)
             pprint(f"   Получены title: {title[:50] if title else 'empty'}..., keywords: {keywords[:50] if keywords else 'empty'}...")
 
             if title or keywords:
@@ -159,16 +206,24 @@ async def process_document_after_upload(revision_id: int):
                 if keywords:
                     revision.pdf_keywords = keywords
                 await db.commit()
-                metadata_enricher.update_pdf_metadata(pdf_path, title, keywords)
+                # Запись метаданных в PDF — синхронно
+                await asyncio.to_thread(metadata_enricher.update_pdf_metadata, pdf_path, title, keywords)
                 pprint(f"✅ Метаданные обновлены для ревизии {revision_id}")
             else:
                 pprint("   ⚠️ Метаданные пустые")
 
             # --- 2. Извлечение текста ---
             temp_service = DocumentService(db)
-            pages = temp_service._extract_pages_text(pdf_path)
+            pages = await asyncio.to_thread(temp_service._extract_pages_text, pdf_path)
             if not pages:
                 pprint(f"⚠️ Текст не извлечён, индексация пропущена (rev={revision_id})")
+                # Если текст не извлечён, помечаем как FAILED
+                await db.execute(
+                    update(DocumentRevision)
+                    .where(DocumentRevision.id == revision_id)
+                    .values(processing_status=ProcessingStatus.FAILED.value)
+                )
+                await db.commit()
                 return
             pprint(f"   Извлечено страниц: {len(pages)}")
 
@@ -194,18 +249,17 @@ async def process_document_after_upload(revision_id: int):
             # --- 5. Генерация чанков и сохранение в PostgreSQL ---
             pprint("⏳ Генерация чанков для PostgreSQL...")
             chunking_service = ChunkingService()
-            chunks = chunking_service.chunk_pages(pages, chunk_metadata)
+            chunks = await asyncio.to_thread(chunking_service.chunk_pages, pages, chunk_metadata)
 
             if chunks:
-                # Добавляем document_id и revision_id в каждый чанк (уже есть, но на всякий случай)
                 for chunk in chunks:
                     chunk["metadata"]["document_id"] = revision.document_id
                     chunk["metadata"]["revision_id"] = revision.id
 
-                # Удаляем старые чанки этой ревизии (если были)
+                # Удаляем старые чанки (асинхронно)
                 await ChunkStorageService(db).delete_chunks(revision.document_id, revision.id)
 
-                # Сохраняем новые чанки
+                # Сохраняем новые чанки (асинхронно)
                 chunk_storage = ChunkStorageService(db)
                 await chunk_storage.save_chunks(chunks)
                 pprint(f"✅ Сохранено {len(chunks)} чанков в PostgreSQL для ревизии {revision_id}")
@@ -215,8 +269,10 @@ async def process_document_after_upload(revision_id: int):
             # --- 6. Индексация в Qdrant ---
             pprint("⏳ Индексация в Qdrant...")
             qdrant_indexer = QdrantIndexingService()
-            qdrant_indexer.ensure_collection(vector_size=1024)
-            chunk_count = qdrant_indexer.index_document(
+            # ensure_collection и index_document — синхронные
+            await asyncio.to_thread(qdrant_indexer.ensure_collection, vector_size=1024)
+            chunk_count = await asyncio.to_thread(
+                qdrant_indexer.index_document,
                 document_id=revision.document_id,
                 revision_id=revision.id,
                 pages=pages,
@@ -224,7 +280,27 @@ async def process_document_after_upload(revision_id: int):
             )
             pprint(f"✅ Индексация завершена: {chunk_count} чанков")
 
+            # Обновляем статус на COMPLETED
+            await db.execute(
+                update(DocumentRevision)
+                .where(DocumentRevision.id == revision_id)
+                .values(processing_status=ProcessingStatus.COMPLETED.value)
+            )
+            await db.commit()
+            pprint(f"✅ Статус ревизии {revision_id} обновлён на COMPLETED")
+
     except Exception as e:
         pprint(f"❌❌❌ ОШИБКА в фоновой задаче: {type(e).__name__}: {e}")
+        # Пытаемся обновить статус на FAILED
+        try:
+            async with AsyncSessionLocal() as db:
+                await db.execute(
+                    update(DocumentRevision)
+                    .where(DocumentRevision.id == revision_id)
+                    .values(processing_status=ProcessingStatus.FAILED.value)
+                )
+                await db.commit()
+        except Exception as inner_e:
+            pprint(f"❌ Не удалось обновить статус: {inner_e}")
         import traceback
         traceback.print_exc()

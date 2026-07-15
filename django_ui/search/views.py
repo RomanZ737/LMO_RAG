@@ -10,6 +10,8 @@ from django.urls import reverse_lazy
 from django.views.generic import DeleteView
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from .services import get_documents_with_latest_revision
 
 
 import aiohttp
@@ -21,6 +23,7 @@ from django.views import View
 from .forms import SearchForm
 from .models import SearchHistory
 from .services import get_documents_by_workspace
+from django.views.decorators.csrf import csrf_exempt
 
 
 def api_documents(request):
@@ -31,10 +34,10 @@ def api_documents(request):
         workspace_id = int(workspace_id)
     except ValueError:
         return JsonResponse({'error': 'invalid workspace_id'}, status=400)
-    documents = get_documents_by_workspace(workspace_id)
+    documents = get_documents_with_latest_revision(workspace_id)
     return JsonResponse(documents, safe=False)
 
-
+#@method_decorator(csrf_exempt, name='dispatch')
 class SearchView(LoginRequiredMixin, FormView):
     template_name = 'search/search.html'
     form_class = SearchForm

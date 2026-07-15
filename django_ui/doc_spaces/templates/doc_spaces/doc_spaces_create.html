@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card m-3">
+                <div class="card-header">
+                    <h4>Создать пространство документов</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <div class="d-flex flex-column gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary w-100">Создать</button>
+                            <a href="{% url 'doc_spaces:list' %}" class="btn btn-secondary w-100">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

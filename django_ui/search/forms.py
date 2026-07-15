@@ -58,7 +58,7 @@ class SearchForm(forms.Form):
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Доступные пользователю пространства
-        member_workspaces = Workspaces.objects.filter(workspacemembers__user=user)
+        member_workspaces = Workspaces.objects.filter(members__user=user)
         owner_workspaces = Workspaces.objects.filter(owner=user)
         available_workspaces = (member_workspaces | owner_workspaces).distinct()
         self.fields['workspaces'].queryset = available_workspaces

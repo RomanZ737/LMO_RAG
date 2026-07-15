@@ -37,24 +37,24 @@ class Settings(BaseSettings):
     PAGES_PER_LLM_STEP: int = 5
 
     # ========== Эмбеддинги (BAAI/bge-m3) ==========
-    MODELS_DIR: Path = Path(__file__).parent.parent / "models"
-    EMBEDDING_MODEL_NAME: str = "BAAI/bge-m3"
+    MODELS_DIR: Path = Path(__file__).parent.parent / "models"   # backend/app/models
+    EMBEDDING_MODEL_NAME: str = "models--BAAI--bge-m3/snapshots/5617a9f61b028005a4858fdac845db406aefb181"
 
     # ========== RAG Чанкинг ==========
-    RAG_CHUNK_SIZE: int = 500
-    RAG_CHUNK_OVERLAP: int = 50
-    RAG_MIN_CHUNK_SIZE: int = 100
-
+    RAG_CHUNK_SIZE: int = 4000
+    RAG_CHUNK_OVERLAP: int = 500
+    RAG_MIN_CHUNK_SIZE: int = 300
+    SEMANTIC_CHUNKING: bool = True
     # ========== Django data ==========
     SECRET_KEY: str
     FASTAPI_URL: str
 
     # ========== Агрегация (LLM для обработки результатов) ==========
-    AGGREGATION_MODEL: str = "qwen/qwen2.5-vl-7b"  # или "mistral-7b-instruct-v0.3"
+    AGGREGATION_MODEL: str = "qwen2.5-7b-instruct-1m" # "qwen/qwen2.5-vl-7b"  # или "mistral-7b-instruct-v0.3"
     AGGREGATION_TEMPERATURE: float = 0.3
-    AGGREGATION_MAX_TOKENS: int = 2000
+    AGGREGATION_MAX_TOKENS: int = 50000
     AGGREGATION_CONTEXT_FACTOR: float = 1.3   # запас для расчёта контекста
-    AGGREGATION_MAX_CONTEXT_TOKENS: int = 16384  # ограничение на случай больших промптов
+    AGGREGATION_MAX_CONTEXT_TOKENS: int = 1000000  # ограничение на случай больших промптов
 
     # ========== Pydantic ==========
     model_config = SettingsConfigDict(
