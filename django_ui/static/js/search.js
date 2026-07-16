@@ -17,95 +17,95 @@ document.addEventListener('DOMContentLoaded', function() {
         return cookieValue;
     }
 
-    // ---------- Функция очистки текста для поиска в PDF.js ----------
-    function cleanSearchText(text) {
-        if (!text) return '';
-        // Удаляем управляющие символы
-        let cleaned = text.replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
-        // Удаляем все символы, кроме букв, цифр и пробелов
-        // (оставляем только русские и английские буквы, цифры, пробелы)
-        cleaned = cleaned.replace(/[^a-zA-Zа-яА-ЯёЁ0-9\s]/g, ' ');
-        // Убираем множественные пробелы
-        cleaned = cleaned.replace(/\s+/g, ' ');
-        // Убираем пробелы в начале и конце
-        cleaned = cleaned.trim();
-        return cleaned;
-    }
-
     // ---------- Функция формирования правильной ссылки на PDF ----------
     function buildPdfLink(revisionId, page, searchText) {
-        const viewerUrl = new URL('/static/pdfjs/web/viewer.html', window.location.origin);
-        viewerUrl.searchParams.set('file', `/pdf-proxy/${revisionId}/`);
+        // Исправлено: убран слеш после revisionId
+        const baseUrl = `/static/pdfjs/web/viewer.html?file=/pdf-proxy/${revisionId}`;
+        const params = new URLSearchParams();
 
         if (page) {
             const pageNum = parseInt(page);
             if (pageNum > 0 && !isNaN(pageNum)) {
-                viewerUrl.searchParams.set('page', pageNum);
+                params.append('page', pageNum);
             }
         }
 
-        const cleanedSearch = cleanSearchText(searchText);
-        if (cleanedSearch) {
-            // Ограничиваем длину для безопасности (максимум 2000 символов)
-            let searchForUrl = cleanedSearch;
-            if (searchForUrl.length > 2000) {
-                let truncated = searchForUrl.substring(0, 2000);
-                const lastSpace = truncated.lastIndexOf(' ');
-                if (lastSpace > 1000) {
-                    truncated = truncated.substring(0, lastSpace);
-                }
-                searchForUrl = truncated + '…';
+        if (searchText) {
+            const maxLength = 200;
+            let trimmed = searchText.slice(0, maxLength);
+            if (searchText.length > maxLength) {
+                trimmed += '…';
             }
-            viewerUrl.searchParams.set('search', searchForUrl);
+            params.append('search', trimmed);
         }
 
-        return viewerUrl.toString();
+        const queryString = params.toString();
+        if (queryString) {
+            return baseUrl + '&' + queryString;
+        }
+        return baseUrl;
     }
 
     // ---------- Вспомогательная функция для парсинга любого формата ссылки ----------
     function buildPdfLinkFromHref(href, results, defaultQuery) {
-        let url;
-        try {
-            url = new URL(href, window.location.origin);
-        } catch (e) {
-            return null;
+        // Нормализуем href
+        let normalizedHref = href
+            .replace(/\/\//g, '/')
+            .replace(/\?page=/g, '&page=')
+            .replace(/\?search=/g, '&search=');
+
+        // Ищем revision_id
+        let revisionId = null;
+
+        // 1. Пробуем найти в формате /pdf-proxy/{id}
+        let match = normalizedHref.match(/\/pdf-proxy\/(\d+)/);
+        if (match) {
+            revisionId = match[1];
         }
 
-        // Извлекаем revision_id из параметра file (с декодированием)
-        let revisionId = null;
-        const fileParam = url.searchParams.get('file');
-        if (fileParam) {
-            try {
-                // Декодируем параметр file (он может быть закодирован, например %2Fpdf-proxy%2F93%2F)
-                const decodedFile = decodeURIComponent(fileParam);
-                const match = decodedFile.match(/\/pdf-proxy\/(\d+)/);
-                if (match) revisionId = match[1];
-            } catch (e) {
-                // Если не удаётся декодировать, пробуем найти напрямую
-                const match = fileParam.match(/\/pdf-proxy\/(\d+)/);
-                if (match) revisionId = match[1];
+        // 2. Если не нашли, пробуем найти в формате /pdf/{id}
+        if (!revisionId) {
+            match = normalizedHref.match(/\/pdf\/(\d+)/);
+            if (match) {
+                revisionId = match[1];
             }
         }
-        // Если не нашли через file, ищем в пути
+
+        // 3. Если всё ещё не нашли, пытаемся извлечь из параметра file
         if (!revisionId) {
-            const pathMatch = url.pathname.match(/\/pdf(?:-proxy)?\/(\d+)/);
-            if (pathMatch) revisionId = pathMatch[1];
+            const fileMatch = normalizedHref.match(/file=\/pdf-proxy\/(\d+)/);
+            if (fileMatch) {
+                revisionId = fileMatch[1];
+            }
         }
+
+        // 4. Если не нашли revision_id, ищем в результатах по page или другим признакам
+        if (!revisionId && results && results.length > 0) {
+            // Пытаемся найти revision_id из первого попавшегося результата
+            const firstResult = results.find(r => r.metadata?.revision_id);
+            if (firstResult) {
+                revisionId = firstResult.metadata.revision_id;
+            }
+        }
+
         if (!revisionId) return null;
 
-        // Извлекаем page (из параметров или из фрагмента #page=...)
-        let page = url.searchParams.get('page');
-        if (!page && url.hash) {
-            const hashMatch = url.hash.match(/page=(\d+)/);
-            if (hashMatch) page = hashMatch[1];
-        }
-        if (page) {
-            const pageNum = parseInt(page);
-            if (isNaN(pageNum) || pageNum <= 0) page = null;
+        // Извлекаем page
+        let page = null;
+        // Проверяем разные форматы: ?page=, /page=, #page-, #page=
+        const pageMatch = normalizedHref.match(/[?&]page=(\d+)/) ||
+                          normalizedHref.match(/\/page=(\d+)/) ||
+                          normalizedHref.match(/#page[-=](\d+)/);
+        if (pageMatch) {
+            page = pageMatch[1];
         }
 
-        // Извлекаем search (уже декодирован браузером)
-        let searchText = url.searchParams.get('search') || null;
+        // Извлекаем search (если есть)
+        let searchText = null;
+        const searchMatch = normalizedHref.match(/[?&]search=([^&]+)/);
+        if (searchMatch) {
+            searchText = decodeURIComponent(searchMatch[1]);
+        }
 
         // Если search не найден, ищем в результатах
         if (!searchText) {
@@ -118,16 +118,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ---------- Функция исправления всех PDF-ссылок в HTML ----------
     function fixPdfLinks(html, results, defaultQuery) {
+        // Парсим HTML
         const container = document.createElement('div');
         container.innerHTML = html;
 
         // 1. Обрабатываем ссылки в тегах <a>
-        // Ищем все ссылки, которые содержат /pdf/ или /pdf-proxy/ или file=...
-        const links = container.querySelectorAll('a[href*="/pdf/"], a[href*="file="]');
+        // Ищем все ссылки, которые содержат /pdf/ или /pdf-proxy/ или file= или #page-
+        const links = container.querySelectorAll('a[href*="/pdf/"], a[href*="file="], a[href*="#page-"], a[href*="#page="]');
         links.forEach(a => {
             const href = a.getAttribute('href');
-            // Пропускаем ссылки на сам viewer.html, чтобы не создавать бесконечную рекурсию
-            if (href.includes('viewer.html')) return;
+            // Убрано условие пропуска viewer.html, теперь обрабатываем все ссылки
             const newHref = buildPdfLinkFromHref(href, results, defaultQuery);
             if (newHref) {
                 a.setAttribute('href', newHref);
@@ -145,9 +145,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
         textNodes.forEach(textNode => {
             const text = textNode.textContent;
-            if (text.match(/\/pdf(?:-proxy)?\/\d+/)) {
-                const newText = text.replace(/(\/pdf(?:-proxy)?\/\d+(?:\/[^?\s]*|\?[^\s]*)?)/g, function(match) {
-                    const newHref = buildPdfLinkFromHref(match, results, defaultQuery);
+            if (text.match(/\/pdf(?:-proxy)?\/\d+/) || text.match(/#page[-=]\d+/)) {
+                const newText = text.replace(/(\/pdf(?:-proxy)?\/\d+(?:\/[^?\s]*|\?[^\s]*)?|#page[-=]\d+)/g, function(match) {
+                    // Если это просто #page-число без revision_id, используем первый результат
+                    let href = match;
+                    if (match.startsWith('#page-') || match.startsWith('#page=')) {
+                        // Создаём полную ссылку с revision_id из первого результата
+                        if (results && results.length > 0) {
+                            const firstResult = results.find(r => r.metadata?.revision_id);
+                            if (firstResult) {
+                                const revId = firstResult.metadata.revision_id;
+                                const pageNum = match.replace(/#page[-=]/, '');
+                                href = `/pdf/${revId}#page=${pageNum}`;
+                            }
+                        }
+                    }
+                    const newHref = buildPdfLinkFromHref(href, results, defaultQuery);
                     if (newHref) {
                         return `<a href="${newHref}" target="_blank">${match}</a>`;
                     }
@@ -507,6 +520,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const container = document.getElementById('aggregated-container');
                 let htmlContent = data.aggregated_answer_html || data.aggregated_answer || 'Ответ не получен.';
 
+                // Исправляем все PDF-ссылки
                 htmlContent = fixPdfLinks(htmlContent, results, query);
 
                 container.innerHTML = `

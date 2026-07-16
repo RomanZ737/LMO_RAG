@@ -23,7 +23,7 @@ class SearchForm(forms.Form):
     )
     top_k = forms.IntegerField(
         label='Количество результатов',
-        initial=10,
+        initial=30,
         min_value=1,
         max_value=100,
         widget=forms.NumberInput(attrs={'class': 'form-control'})

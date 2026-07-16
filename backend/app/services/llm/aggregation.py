@@ -36,7 +36,8 @@ class AggregationService:
             section = meta.get("section_title", "")
             doc_title = meta.get("document_title", "")
             revision_id = meta.get("revision_id")
-            pdf_link = f"/pdf/{revision_id}#page={page_start}" if revision_id and page_start else "#"
+            # Формируем правильную ссылку: без слеша после revision_id, параметры через &
+            pdf_link = f"/static/pdfjs/web/viewer.html?file=/pdf-proxy/{revision_id}&page={page_start}&search={text[:200]}" if revision_id and page_start else "#"
 
             results_text += f"{idx}. Текст: {text}\n"
             results_text += f"   Оценка: {score:.4f}\n"
@@ -46,30 +47,34 @@ class AggregationService:
             results_text += f"   Ссылка: {pdf_link}\n\n"
 
         prompt = f"""
-Выполнен поиск по следующим пространствам документов:
-{workspaces_text}
+Ты — ассистент по авиационной документации. Твоя задача — обработать результаты поиска и дать связный, точный ответ на вопрос пользователя.
 
-Тип поиска: {search_type}
+**ВАЖНО:** 
+1. Если вопрос требует подсчёта (например, «сколько», «какое количество», «как часто»), ты должен:
+   - Вычислить это число на основе предоставленных результатов.
+   - Указать, по каким критериям ты считал (например, количество уникальных документов, общее количество упоминаний, количество страниц).
+   - Если точный подсчёт невозможен, объясни, почему (например, «в результатах есть дубли, точное число определить нельзя»).
+2. Если вопрос фактологический — дай чёткий ответ, подкреплённый источниками.
+3. Структурируй ответ: краткое вступление, основная часть с пунктами или списками, заключение (если нужно).
+4. Всегда указывай источники: название документа, номер страницы, раздел.
+5. Избегай дублирования — если несколько источников содержат одинаковую информацию, объедини их в один пункт с указанием всех источников.
+6. **При формировании ссылок на PDF используй следующий формат:**
+   `/static/pdfjs/web/viewer.html?file=/pdf-proxy/{{revision_id}}&page={{page}}&search={{текст}}`
+   (Обрати внимание: после revision_id нет слеша, а параметры разделяются через `&`)
 
-Поисковый запрос: "{query}"
-
-Ниже представлены неформатированные результаты поиска. Ваша задача:
-1. **Отформатировать ответ** в виде связного, структурированного текста, используя Markdown-разметку (заголовки, жирный шрифт, списки, переносы строк).
-2. **Выделить наиболее релевантные ответы** на запрос. Если есть несколько, перечислите их по порядку.
-3. **Избегайте дублирования** – если несколько источников содержат одинаковую информацию, объедините их в один пункт с указанием всех источников.
-4. **Указывайте источники** для каждого факта: название документа, номер страницы, раздел и гиперссылку на PDF.
-5. **Переводите авиационные термины** на русский язык (например, "cross wind – боковой ветер").
-6. Если есть ссылка на таблицу, включите её содержимое в ответ.
-
-Результаты:
+**Результаты поиска:**
 {results_text}
 
-Оформите ответ в виде:
-- Краткого вступления (1–2 предложения).
-- Основного содержания с пунктами или списками.
-- Ссылок на источники в конце или после каждого пункта.
+**Вопрос пользователя:**
+"{query}"
 
-Ответ должен быть **читаемым и хорошо структурированным**.
+Ответ должен быть:
+- **Прямым** — начинай с ответа на вопрос.
+- **Обоснованным** — подтверждай каждый факт ссылкой на источник.
+- **Читабельным** — используй Markdown (заголовки, списки, жирный шрифт).
+- **Полным** — ответ должен быть полным и информативным.
+- **Детализированным** — ответ должен быть детализированным, включать все важные детали из результатов поиска.
+- **Не используй LaTeX-разметку** для формул. Вместо этого пиши формулы обычным текстом, например: "Суммарное топливо = TAXI/APU FUEL + TRIP FUEL + RTE RES + ALTN FUEL + FINAL RES".
 """
         return prompt
 
@@ -92,12 +97,22 @@ class AggregationService:
         if not results:
             return "Нет результатов для агрегации.", "Нет результатов для агрегации."
 
+        # Ограничиваем количество чанков для LLM (максимум 30, чтобы не перегружать)
+        try:
+            max_chunks = getattr(settings, 'AGGREGATION_MAX_CHUNKS', 30)
+            if len(results) > max_chunks:
+                results = sorted(results, key=lambda x: x.get('score', 0), reverse=True)[:max_chunks]
+        except Exception as e:
+            print(f"⚠️ Ошибка при ограничении чанков: {e}")
+
         workspace_descriptions = workspace_descriptions or []
 
-        prompt = self._build_prompt(query, results, workspace_descriptions, search_type)
-        context_length = self._calculate_context_length(prompt)
-
         try:
+            # Модель будет автоматически загружена внутри lm_client.chat_complete
+            # (используется _get_or_load_model, которая кеширует загрузку)
+            prompt = self._build_prompt(query, results, workspace_descriptions, search_type)
+            context_length = self._calculate_context_length(prompt)
+
             response = self.lm_client.chat_complete(
                 messages=[
                     {"role": "system", "content": "Ты – помощник, который обрабатывает результаты поиска и даёт структурированный ответ в формате Markdown."},
@@ -108,10 +123,16 @@ class AggregationService:
                 max_tokens=settings.AGGREGATION_MAX_TOKENS,
                 context_length=context_length,
             )
-        finally:
-            # Выгружаем модель после использования
-            self.lm_client.unload_model(settings.AGGREGATION_MODEL)
+        except Exception as e:
+            import traceback
+            error_msg = f"Ошибка при генерации ответа: {str(e)}\n{traceback.format_exc()}"
+            print(error_msg)
+            return f"Ошибка при генерации ответа: {str(e)}", f"<p>Ошибка при генерации ответа: {str(e)}</p>"
 
         # Преобразуем Markdown в HTML
-        html_response = markdown.markdown(response, extensions=['extra', 'nl2br'])
+        try:
+            html_response = markdown.markdown(response, extensions=['extra', 'nl2br'])
+        except Exception as e:
+            return response, f"<pre>{response}</pre>"
+
         return response, html_response

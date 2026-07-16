@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     AGGREGATION_MAX_TOKENS: int = 50000
     AGGREGATION_CONTEXT_FACTOR: float = 1.3   # запас для расчёта контекста
     AGGREGATION_MAX_CONTEXT_TOKENS: int = 1000000  # ограничение на случай больших промптов
+    AGGREGATION_MAX_CHUNKS: int = 30  # сколько чанков передавать в LLM (вместо всех)
 
     # ========== Pydantic ==========
     model_config = SettingsConfigDict(
@@ -65,5 +66,16 @@ class Settings(BaseSettings):
     # ========== Вспомогательные методы ==========
     def get_max_prompt_chars(self) -> int:
         return int(self.METADATA_MAX_CONTEXT_TOKENS * 0.7 * 4)
+
+
+    # ========== Гибридный поиск ==========
+    RRF_TEXT_WEIGHT: float = 0.7          # вес текстового поиска в RRF
+    RRF_VECTOR_WEIGHT: float = 1.0        # вес векторного поиска в RRF
+    RRF_K: int = 60                       # параметр K для RRF
+    SEARCH_SCORE_THRESHOLD: float = 0.0   # минимальный score для отсева результатов
+    NEIGHBOR_WINDOW: int = 1              # сколько соседних чанков добавлять слева и справа
+    DEFAULT_SEARCH_TOP_K: int = 30
+
+
 
 settings = Settings()
