@@ -76,6 +76,21 @@ class Settings(BaseSettings):
     NEIGHBOR_WINDOW: int = 1              # сколько соседних чанков добавлять слева и справа
     DEFAULT_SEARCH_TOP_K: int = 30
 
+    # ========== Обработка поискового запроса ==========
+    ENABLE_QUERY_PREPROCESSING: bool = True
+    ENABLE_LEMMATIZATION: bool = True
+
+
+
+    # ========== Глоссарий ==========
+    ENABLE_GLOSSARY_LLM: bool = True  # использовать LLM, если regex не дал результатов
+
+    # ========== Поиск и фильтрация ==========
+    ENABLE_QUERY_EXPANSION: bool = True
+    ENABLE_POST_FILTERING: bool = True
+    NEIGHBOR_FILTER_ENABLED: bool = True  # <-- добавить эту строку
+    NEIGHBOR_SCORE_MULTIPLIER: float = 0.7
+
 
 
 settings = Settings()

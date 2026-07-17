@@ -49,6 +49,20 @@ class Chunks(models.Model):
         db_table = 'chunks'
 
 
+from django.db import models
+import json
+
+class SafeJSONField(models.JSONField):
+    def from_db_value(self, value, expression, connection):
+        if value is None:
+            return None
+        if isinstance(value, dict):
+            return value
+        try:
+            return json.loads(value)
+        except (TypeError, json.JSONDecodeError):
+            return value
+
 class DocumentRevisions(models.Model):
     document = models.ForeignKey('Documents', models.DO_NOTHING, related_name='revisions')
     revision_number = models.IntegerField(blank=True, null=True)
@@ -63,6 +77,7 @@ class DocumentRevisions(models.Model):
     created_at = models.DateTimeField()
     updated_at = models.DateTimeField()
     processing_status = models.CharField(max_length=20, default='PENDING')
+    glossary = SafeJSONField(blank=True, null=True)
 
     class Meta:
         managed = False

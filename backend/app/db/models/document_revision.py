@@ -12,7 +12,7 @@ Document revision model.
 """
 
 from datetime import date
-
+from sqlalchemy import Column, JSON
 from sqlalchemy import (
                 Date,
                 ForeignKey,
@@ -88,3 +88,5 @@ class DocumentRevision(BaseModel):
         default=ProcessingStatus.PENDING.value,
         nullable=False
     )
+
+    glossary = Column(JSON, nullable=True)  # Хранит словарь {термин: определение}

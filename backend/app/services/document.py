@@ -16,6 +16,7 @@ from app.db.models import Document, DocumentRevision
 from app.db.enums.processing_status import ProcessingStatus
 from app.services.storage.local_storage import LocalStorageService
 from app.core.config import settings
+from app.services.glossary_extractor import GlossaryExtractor
 
 
 # Принудительный вывод
@@ -174,6 +175,7 @@ async def process_document_after_upload(revision_id: int):
     3. Извлечение текста, чанкинг
     4. Сохранение чанков в PostgreSQL (для полнотекстового поиска)
     5. Индексация в Qdrant (чанкинг → эмбеддинги → upsert)
+    6. Извлечение глоссария из текста и сохранение в ревизию
     """
     pprint(f"🚀🚀🚀 Фоновая задача ЗАПУЩЕНА для revision_id={revision_id}")
 
@@ -280,7 +282,30 @@ async def process_document_after_upload(revision_id: int):
             )
             pprint(f"✅ Индексация завершена: {chunk_count} чанков")
 
-            # Обновляем статус на COMPLETED
+
+
+            # --- 7. Извлечение глоссария из текста ---
+            pprint("⏳ Извлечение глоссария...")
+            # Собираем весь текст из блоков
+            full_text = " ".join(
+                block["text"]
+                for page in pages
+                for block in page.get("blocks", [])
+            )
+
+            if full_text:
+                extractor = GlossaryExtractor()
+                glossary = extractor.extract_from_text(full_text)
+                if glossary:
+                    revision.glossary = glossary
+                    await db.commit()
+                    pprint(f"✅ Глоссарий извлечён: {len(glossary)} терминов")
+                else:
+                    pprint("   ℹ️ Глоссарий не найден в тексте")
+            else:
+                pprint("   ⚠️ Нет текста для извлечения глоссария")
+
+            # --- 8. Обновление статуса на COMPLETED (ВСЕГДА) ---
             await db.execute(
                 update(DocumentRevision)
                 .where(DocumentRevision.id == revision_id)
@@ -288,6 +313,7 @@ async def process_document_after_upload(revision_id: int):
             )
             await db.commit()
             pprint(f"✅ Статус ревизии {revision_id} обновлён на COMPLETED")
+
 
     except Exception as e:
         pprint(f"❌❌❌ ОШИБКА в фоновой задаче: {type(e).__name__}: {e}")
