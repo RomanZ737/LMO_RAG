@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     POSTGRES_DB: str
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
-
+    POSTGRES_DOCKER_CONTAINER: str
     # ========== Qdrant ==========
     QDRANT_HOST: str
     QDRANT_PORT: int
@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     # ========== Redis ==========
     REDIS_HOST: str
     REDIS_PORT: int
+    REDIS_DOCKER_CONTAINER: str
 
     # ========== Файловое хранилище ==========
     STORAGE_ROOT: Path = BASE_DIR / "storage"
@@ -41,9 +42,9 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL_NAME: str = "models--BAAI--bge-m3/snapshots/5617a9f61b028005a4858fdac845db406aefb181"
 
     # ========== RAG Чанкинг ==========
-    RAG_CHUNK_SIZE: int = 4000
-    RAG_CHUNK_OVERLAP: int = 500
-    RAG_MIN_CHUNK_SIZE: int = 300
+    RAG_CHUNK_SIZE: int = 8000
+    RAG_CHUNK_OVERLAP: int = 0
+    RAG_MIN_CHUNK_SIZE: int = 700
     SEMANTIC_CHUNKING: bool = True
     # ========== Django data ==========
     SECRET_KEY: str
@@ -69,7 +70,7 @@ class Settings(BaseSettings):
 
 
     # ========== Гибридный поиск ==========
-    RRF_TEXT_WEIGHT: float = 0.7          # вес текстового поиска в RRF
+    RRF_TEXT_WEIGHT: float = 1.0          # вес текстового поиска в RRF
     RRF_VECTOR_WEIGHT: float = 1.0        # вес векторного поиска в RRF
     RRF_K: int = 60                       # параметр K для RRF
     SEARCH_SCORE_THRESHOLD: float = 0.0   # минимальный score для отсева результатов
@@ -79,7 +80,7 @@ class Settings(BaseSettings):
     # ========== Обработка поискового запроса ==========
     ENABLE_QUERY_PREPROCESSING: bool = True
     ENABLE_LEMMATIZATION: bool = True
-
+    ENABLE_SPELL_CHECK: bool = True
 
 
     # ========== Глоссарий ==========
@@ -88,7 +89,7 @@ class Settings(BaseSettings):
     # ========== Поиск и фильтрация ==========
     ENABLE_QUERY_EXPANSION: bool = True
     ENABLE_POST_FILTERING: bool = True
-    NEIGHBOR_FILTER_ENABLED: bool = True  # <-- добавить эту строку
+    NEIGHBOR_FILTER_ENABLED: bool = True
     NEIGHBOR_SCORE_MULTIPLIER: float = 0.7
 
 

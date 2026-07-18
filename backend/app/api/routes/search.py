@@ -4,16 +4,21 @@ Search routes.
 Гибридный поиск: семантический (Qdrant) + полнотекстовый (PostgreSQL).
 Поддерживает фильтрацию по нескольким workspace, типам документов и конкретным документам.
 
-Улучшения (март 2026):
+Улучшения (апрель 2026):
 - Динамическое расширение запроса через глоссарий документов.
-- Пост-фильтрация по ключевым словам (с использованием pymorphy2 для лемматизации).
+- Пост-фильтрация по ключевым словам (с использованием pymorphy3 для лемматизации).
 - Настройка весов RRF через конфиг.
 - Фильтрация соседних чанков по ключевым словам.
 - Универсальный подход, не зависящий от конкретного запроса.
+- Исправление опечаток (pyspellchecker).
+- Выделение ключевых фраз (n-граммы) и усиленный бустинг точных совпадений.
+- Детальное логирование для анализа результатов.
+- Увеличен `limit_multiplier` (с 5 до 7) для захвата большего числа низкоранговых чанков.
+- Расширен список стоп-слов (добавлены формы "какой").
 """
 
 import re
-import asyncio
+import logging
 from typing import Optional, List, Set, Dict
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -21,6 +26,8 @@ from qdrant_client import QdrantClient
 from qdrant_client.http.models import Filter, FieldCondition, MatchValue, MatchAny
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from spellchecker import SpellChecker
+import pymorphy3
 
 from app.services.embeddings.bge_m3_service import BGEM3EmbeddingService
 from app.services.fulltext_search import FullTextSearchService
@@ -30,36 +37,23 @@ from app.api.deps import get_current_user
 from app.db.models import User, DocumentRevision, Document
 from app.db.session import get_db
 
+# ===== Инициализация =====
+morph = pymorphy3.MorphAnalyzer()
+HAS_PYMORPHY = True
+print("✅ pymorphy3 загружен, лемматизация включена")
 
-def pprint(*args):
-    print(*args, flush=True)
-
-# ===== Инициализация pymorphy3 (или pymorphy2 как fallback) =====
-try:
-    import pymorphy3 as pymorphy
-    morph = pymorphy.MorphAnalyzer()
-    HAS_PYMORPHY = True
-    print("✅ pymorphy3 загружен, лемматизация включена")
-except ImportError:
-    # fallback на pymorphy2 (только если pymorphy3 недоступен)
-    try:
-        import pymorphy2 as pymorphy
-        # pymorphy2 может выдать ошибку при инициализации в Python 3.12
-        morph = pymorphy.MorphAnalyzer()
-        HAS_PYMORPHY = True
-        print("✅ pymorphy2 загружен, лемматизация включена")
-    except (ImportError, AttributeError, TypeError) as e:
-        morph = None
-        HAS_PYMORPHY = False
-        print(f"⚠️ pymorphy не доступен: {e}. Лемматизация отключена.")
-except (AttributeError, TypeError) as e:
-    # Если pymorphy3 найден, но его инициализация упала (редко)
-    morph = None
-    HAS_PYMORPHY = False
-    print(f"⚠️ Ошибка инициализации pymorphy3: {e}. Лемматизация отключена.")
+spell_ru = SpellChecker(language='ru')
+spell_en = SpellChecker(language='en')
+HAS_SPELLCHECKER = True
+print("✅ pyspellchecker загружен, исправление опечаток включено")
 
 router = APIRouter(prefix="/search", tags=["Search"])
 
+# ------------------ Логирование ------------------
+logger = logging.getLogger(__name__)
+
+def pprint(*args):
+    print(*args, flush=True)
 
 # ------------------ Вспомогательная функция для исправления кодировки ------------------
 def _fix_encoding(text: str) -> str:
@@ -74,8 +68,8 @@ def _fix_encoding(text: str) -> str:
         except Exception:
             return text
 
-
 # ------------------ Стоп-слова (русский + английский) ------------------
+# Расширенный список стоп-слов (добавлены формы "какой")
 STOP_WORDS = {
     "ru": {
         "а", "без", "более", "бы", "был", "была", "были", "было", "в", "вам", "вас",
@@ -87,7 +81,9 @@ STOP_WORDS = {
         "сам", "сво", "себе", "себя", "сейчас", "со", "так", "такое", "там", "то",
         "того", "тоже", "той", "только", "том", "тот", "ты", "у", "уж", "уже",
         "чего", "чем", "что", "чтобы", "эта", "эти", "это", "этого", "этой", "этом",
-        "этот", "эту", "я", "является", "года", "лет", "числе"
+        "этот", "эту", "я", "является", "года", "лет", "числе",
+        # Добавленные формы "какой"
+        "какой", "какая", "какое", "какие", "каких", "каком", "какому", "какой-то"
     },
     "en": {
         "a", "an", "the", "at", "on", "in", "of", "to", "for", "with", "without",
@@ -98,40 +94,85 @@ STOP_WORDS = {
         "will", "would", "could", "should", "might", "must"
     }
 }
-
-# Объединяем для быстрого поиска
 STOP_WORDS_SET = STOP_WORDS["ru"] | STOP_WORDS["en"]
 
+# ------------------ Исправление опечаток ------------------
+def _correct_spelling(query: str) -> str:
+    words = query.split()
+    corrected = []
+    for word in words:
+        clean = re.sub(r'[^\w\s]', '', word)
+        if len(clean) < 3 or clean.lower() in STOP_WORDS_SET:
+            corrected.append(word)
+            continue
+        if spell_ru.known([clean]) or spell_en.known([clean]):
+            corrected.append(word)
+            continue
+        candidates_ru = spell_ru.candidates(clean)
+        candidates_en = spell_en.candidates(clean)
+        if candidates_ru:
+            corrected.append(spell_ru.correction(clean))
+        elif candidates_en:
+            corrected.append(spell_en.correction(clean))
+        else:
+            corrected.append(word)
+    return " ".join(corrected)
 
-# ------------------ Функции для работы с запросом (универсальные) ------------------
+# ------------------ Функции для работы с запросом ------------------
 def _extract_keywords(query: str) -> List[str]:
-    """
-    Извлекает значимые слова из запроса (без стоп-слов и коротких слов).
-    Если доступен pymorphy2, приводит слова к нормальной форме (лемме).
-    """
-    # Удаляем пунктуацию, приводим к нижнему регистру
     words = re.findall(r'\b[а-яa-z]{2,}\b', query.lower())
-
     keywords = []
     for word in words:
-        if len(word) < 3:
+        if len(word) < 3 or word in STOP_WORDS_SET:
             continue
-        if word in STOP_WORDS_SET:
-            continue
-        # Лемматизация (если доступна)
         if HAS_PYMORPHY and morph:
             parsed = morph.parse(word)[0]
             lemma = parsed.normal_form
-            # Если лемма не является стоп-словом, используем её
             if lemma not in STOP_WORDS_SET:
                 keywords.append(lemma)
                 continue
-        # Если лемматизация не используется или слово вышло стоп-словом, оставляем оригинал
         keywords.append(word)
-
-    # Уникальные
     return list(set(keywords))
 
+def _extract_phrases(query: str, max_ngram: int = 3) -> List[str]:
+    words = re.findall(r'\b[а-яa-z]+\b', query.lower())
+    phrases = []
+    for n in range(2, max_ngram+1):
+        for i in range(len(words)-n+1):
+            phrase = " ".join(words[i:i+n])
+            if not all(w in STOP_WORDS_SET for w in words[i:i+n]):
+                phrases.append(phrase)
+    return list(set(phrases))
+
+def _boost_exact_matches(items: List[dict], query: str) -> List[dict]:
+    """
+    Усиленный бустинг точных совпадений.
+    - За каждую найденную фразу (n-грамму) добавляется бонус 0.1.
+    - Если найдена полная фраза (все ключевые слова запроса в любом порядке), добавляется бонус 0.5.
+    """
+    phrases = _extract_phrases(query)
+    keywords = _extract_keywords(query)
+    # Полная фраза из ключевых слов (порядок не важен, проверяем наличие всех)
+    full_phrase_terms = " ".join(keywords)  # просто строка для проверки, но нужно проверять наличие каждого слова
+
+    for item in items:
+        text = item.get("text", "").lower()
+        boost = 0.0
+
+        # Бустинг за наличие любых n-грамм
+        for phrase in phrases:
+            if phrase in text:
+                boost += 0.1
+        # Дополнительный бонус, если все ключевые слова присутствуют
+        if keywords:
+            all_present = all(kw in text for kw in keywords)
+            if all_present:
+                boost += 0.5
+
+        if boost > 0:
+            item["score"] = item["score"] * (1 + boost)
+            item["score"] = min(item["score"], 1.0)
+    return items
 
 async def _expand_query_with_glossary(
     query: str,
@@ -139,14 +180,9 @@ async def _expand_query_with_glossary(
     workspace_ids: Optional[List[int]] = None,
     document_ids: Optional[List[int]] = None,
 ) -> str:
-    """
-    Загружает глоссарии из документов (поле glossary в DocumentRevision),
-    находит определения для терминов из запроса и возвращает расширенный запрос.
-    """
     if not settings.ENABLE_QUERY_EXPANSION:
         return query
 
-    # 1. Получаем все ревизии для заданных документов/воркспейсов
     stmt = select(DocumentRevision).join(Document)
     conditions = []
     if workspace_ids:
@@ -159,62 +195,52 @@ async def _expand_query_with_glossary(
     result = await db.execute(stmt)
     revisions = result.scalars().all()
 
-    # 2. Собираем глоссарий (объединяем все определения)
     glossary: Dict[str, str] = {}
     for rev in revisions:
         if rev.glossary and isinstance(rev.glossary, dict):
             glossary.update(rev.glossary)
 
     if not glossary:
-        return query  # нет глоссария
-
-    # 3. Извлекаем ключевые слова из запроса
-    keywords = _extract_keywords(query)
-    if not keywords:
+        pprint("ℹ️ Глоссарий не найден для выбранных документов")
         return query
 
-    # 4. Находим определения для этих ключевых слов
+    keywords = _extract_keywords(query)
+    if not keywords:
+        pprint("ℹ️ Нет ключевых слов для поиска в глоссарии")
+        return query
+
+    pprint(f"🔍 Поиск в глоссарии для терминов: {keywords}")
+
     expansions = []
     for kw in keywords:
-        # Точное совпадение
-        if kw in glossary:
-            expansions.append(glossary[kw])
-        # Частичное совпадение (например, "впп" найдёт "ВПП")
+        found = False
         for term, definition in glossary.items():
             term_lower = term.lower()
             if kw in term_lower or term_lower in kw:
                 expansions.append(definition)
+                found = True
+                pprint(f"   ✅ Найдено определение для '{kw}': '{term}' → {definition[:50]}...")
+        if not found:
+            pprint(f"   ❌ Не найдено определение для '{kw}'")
 
-    # 5. Добавляем уникальные определения к запросу
     if expansions:
-        # Берём не более 5 уникальных определений, чтобы не перегружать
         unique_expansions = list(set(expansions))[:5]
         expanded = query + " " + " ".join(unique_expansions)
+        pprint(f"🔍 Расширенный запрос: {expanded}")
         return expanded
 
+    pprint("ℹ️ Расширение запроса не дало результатов (нет совпадений в глоссарии)")
     return query
 
-
 def _filter_by_keywords(items: List[dict], keywords: List[str]) -> List[dict]:
-    """
-    Оставляет только те чанки, в которых встречается хотя бы одно ключевое слово.
-    """
     if not keywords or not settings.ENABLE_POST_FILTERING:
         return items
-
     filtered = []
     for item in items:
         text = item.get("text", "").lower()
-        # Проверяем наличие любого ключевого слова (с учётом лемм)
-        found = False
-        for kw in keywords:
-            if kw in text:
-                found = True
-                break
-        if found:
+        if any(kw in text for kw in keywords):
             filtered.append(item)
     return filtered
-
 
 # ------------------ Модели данных ------------------
 class SearchQuery(BaseModel):
@@ -225,21 +251,18 @@ class SearchQuery(BaseModel):
     workspace_ids: Optional[List[int]] = None
     document_type: Optional[str] = None
     document_ids: Optional[List[int]] = None
-    search_type: str = "hybrid"  # "semantic", "fulltext", "hybrid"
-
+    search_type: str = "hybrid"
 
 class SearchResultItem(BaseModel):
     text: str
     score: float
     metadata: dict
 
-
 class SearchResponse(BaseModel):
     total: int
     results: List[SearchResultItem]
 
-
-# ------------------ RRF (Reciprocal Rank Fusion) ------------------
+# ------------------ RRF ------------------
 def reciprocal_rank_fusion(
     semantic_results: List[tuple],
     fulltext_results: List[tuple],
@@ -248,17 +271,12 @@ def reciprocal_rank_fusion(
     text_weight: float = None,
     vector_weight: float = None,
 ) -> List[dict]:
-    """
-    Объединяет результаты через RRF с весами.
-    Веса берутся из настроек, если не переданы явно.
-    """
     if text_weight is None:
         text_weight = settings.RRF_TEXT_WEIGHT
     if vector_weight is None:
         vector_weight = settings.RRF_VECTOR_WEIGHT
 
     scores = {}
-    # Собираем все результаты в словарь с ключами для дедупликации
     for rank, (item, score) in enumerate(semantic_results, start=1):
         payload = item.get("payload", {})
         doc_id = payload.get("document_id")
@@ -283,9 +301,7 @@ def reciprocal_rank_fusion(
         if f"data_{uid}" not in scores:
             scores[f"data_{uid}"] = {"item": item, "score": score, "source": "fulltext"}
 
-    # Сортируем по суммарному score
     sorted_uids = sorted([uid for uid in scores if not uid.startswith("data_")], key=lambda x: scores[x], reverse=True)
-    # Формируем результаты, берём top_k
     results = []
     for uid in sorted_uids[:top_k]:
         data_key = f"data_{uid}"
@@ -307,23 +323,26 @@ def reciprocal_rank_fusion(
                 })
     return results
 
-
-# ------------------ Основной эндпоинт поиска ------------------
+# ------------------ Основной эндпоинт ------------------
 @router.post("/", response_model=SearchResponse)
 async def search(
     search_query: SearchQuery,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """
-    Гибридный поиск с поддержкой расширения запроса, пост-фильтрации и RRF.
-    """
     try:
         # ========== ШАГ 1: Предобработка запроса ==========
         original_query = search_query.query
-        keywords = _extract_keywords(original_query)  # для фильтрации и глоссария
 
-        # Расширяем запрос через глоссарий (если включено)
+        if settings.ENABLE_SPELL_CHECK:
+            corrected_query = _correct_spelling(original_query)
+            if corrected_query != original_query:
+                pprint(f"🔍 Исправленный запрос: {corrected_query}")
+            original_query = corrected_query
+
+        keywords = _extract_keywords(original_query)
+        phrases = _extract_phrases(original_query)
+
         expanded_query = await _expand_query_with_glossary(
             query=original_query,
             db=db,
@@ -331,29 +350,30 @@ async def search(
             document_ids=search_query.document_ids,
         )
 
-        # Логируем
-        print(f"🔍 Исходный запрос: {original_query}")
+        pprint(f"🔍 Исходный запрос: {original_query}")
         if expanded_query != original_query:
-            print(f"🔍 Расширенный запрос: {expanded_query}")
-        print(f"🔍 Ключевые слова: {keywords}")
+            pprint(f"🔍 Расширенный запрос: {expanded_query}")
+        pprint(f"🔍 Ключевые слова: {keywords}")
+        pprint(f"🔍 Фразы для бустинга: {phrases}")
 
-        # ========== ШАГ 2: Настройка параметров поиска ==========
-        limit_multiplier = 2  # чтобы после фильтрации осталось достаточно
+        # ========== ШАГ 2: Настройка параметров ==========
+        # Увеличиваем лимит до 7, чтобы гарантировать попадание низкоранговых чанков
+        limit_multiplier = 7
         top_k = search_query.top_k if search_query.top_k else settings.DEFAULT_SEARCH_TOP_K
         search_limit = top_k * limit_multiplier
+        pprint(f"🔍 Параметры: top_k={top_k}, search_limit={search_limit}, RRF_TEXT_WEIGHT={settings.RRF_TEXT_WEIGHT}")
 
-        # ========== ШАГ 3: Семантический поиск (Qdrant) ==========
+        # ========== ШАГ 3: Семантический поиск ==========
         semantic_results = []
         if search_query.search_type in ("semantic", "hybrid"):
             embedder = BGEM3EmbeddingService()
-            query_vector = embedder.embed_text(expanded_query)  # используем расширенный запрос
+            query_vector = embedder.embed_text(expanded_query)
 
             client = QdrantClient(
                 host=settings.QDRANT_HOST,
                 port=settings.QDRANT_PORT,
             )
 
-            # Строим фильтр
             must_conditions = []
             if search_query.workspace_ids:
                 must_conditions.append(
@@ -386,7 +406,6 @@ async def search(
 
             filter_condition = Filter(must=must_conditions) if must_conditions else None
 
-            # Выполняем запрос
             search_result = client.query_points(
                 collection_name=settings.QDRANT_COLLECTION_NAME,
                 query=query_vector,
@@ -399,12 +418,12 @@ async def search(
             for point in search_result.points:
                 semantic_results.append(({"payload": point.payload}, point.score))
 
-        # ========== ШАГ 4: Полнотекстовый поиск (PostgreSQL) ==========
+        # ========== ШАГ 4: Полнотекстовый поиск ==========
         fulltext_results = []
         if search_query.search_type in ("fulltext", "hybrid"):
             fts = FullTextSearchService(db)
             items, total = await fts.search(
-                query=expanded_query,  # используем расширенный запрос
+                query=expanded_query,
                 workspace_ids=search_query.workspace_ids or ([search_query.workspace_id] if search_query.workspace_id else None),
                 document_type=search_query.document_type,
                 document_ids=search_query.document_ids,
@@ -413,7 +432,7 @@ async def search(
             )
             fulltext_results = [(item, item.get("score", 0)) for item in items]
 
-        # ========== ШАГ 5: Объединение результатов (RRF) ==========
+        # ========== ШАГ 5: RRF ==========
         if search_query.search_type == "semantic":
             combined = []
             for item, score in semantic_results:
@@ -431,34 +450,43 @@ async def search(
                     "score": item.get("score", 0),
                     "metadata": item.get("metadata", {}),
                 })
-        else:  # hybrid
+        else:
             combined = reciprocal_rank_fusion(
                 semantic_results,
                 fulltext_results,
                 k=settings.RRF_K,
-                top_k=search_limit,  # временно берём больше, чтобы после фильтрации осталось достаточно
+                top_k=search_limit,
                 text_weight=settings.RRF_TEXT_WEIGHT,
                 vector_weight=settings.RRF_VECTOR_WEIGHT,
             )
+            pprint(f"🔍 После RRF: {len(combined)} чанков")
+            # Логируем первые 5 чанков для отладки
+            for i, c in enumerate(combined[:5]):
+                pprint(f"   [{i+1}] score={c['score']:.4f}, text: {c['text'][:100]}...")
 
-        # ========== ШАГ 6: Пост-фильтрация по ключевым словам ==========
+        # ========== ШАГ 6: Пост-фильтрация ==========
         if keywords and settings.ENABLE_POST_FILTERING:
             combined = _filter_by_keywords(combined, keywords)
-            print(f"🔍 После фильтрации осталось {len(combined)} чанков")
+            pprint(f"🔍 После фильтрации осталось {len(combined)} чанков")
 
-        # ========== ШАГ 7: Фильтрация по score (порог) ==========
+        # ========== ШАГ 7: Бустинг точных совпадений ==========
+        if phrases or keywords:
+            combined = _boost_exact_matches(combined, original_query)
+            pprint(f"🔍 После бустинга точных совпадений (фраз: {len(phrases)}, ключевых слов: {len(keywords)})")
+
+        # ========== ШАГ 8: Порог score ==========
         threshold = settings.SEARCH_SCORE_THRESHOLD
         if threshold > 0:
             combined = [res for res in combined if res["score"] >= threshold]
 
-        # ========== ШАГ 8: Добавление соседних чанков (контекст) ==========
+        # ========== ШАГ 9: Соседние чанки ==========
         if search_query.search_type != "fulltext" and combined:
             chunk_storage = ChunkStorageService(db)
             expanded_results = []
             seen_ids = set()
             window = settings.NEIGHBOR_WINDOW
+            pprint(f"🔄 Добавление соседних чанков (window={window})...")
 
-            # 8.1. Добавляем основные результаты
             for res in combined:
                 meta = res.get("metadata", {})
                 doc_id = meta.get("document_id")
@@ -469,55 +497,46 @@ async def search(
                     seen_ids.add(uid)
                 expanded_results.append(res)
 
-            # 8.2. Добавляем соседей, но только если они содержат ключевые слова
-            for idx, res in enumerate(combined):
-                try:
-                    meta = res.get("metadata", {})
-                    doc_id = meta.get("document_id")
-                    rev_id = meta.get("revision_id")
-                    chunk_idx = meta.get("chunk_index")
-                    if doc_id and rev_id and chunk_idx is not None:
-                        pprint(f"🔄 Получение соседей для документа {doc_id}, ревизии {rev_id}, чанка {chunk_idx}")
-                        neighbors = await chunk_storage.get_neighbor_chunks(
-                            document_id=doc_id,
-                            revision_id=rev_id,
-                            chunk_index=chunk_idx,
-                            window=window,
-                        )
-                        pprint(f"   Найдено {len(neighbors)} соседей")
-                        for neighbor in neighbors:
-                            # Проверяем, содержит ли сосед ключевые слова (если есть)
-                            if keywords and settings.NEIGHBOR_FILTER_ENABLED:
-                                neighbor_text = neighbor.get("text", "").lower()
-                                if not any(kw in neighbor_text for kw in keywords):
-                                    continue  # пропускаем нерелевантного соседа
+            neighbor_count = 0
+            for res in combined:
+                meta = res.get("metadata", {})
+                doc_id = meta.get("document_id")
+                rev_id = meta.get("revision_id")
+                chunk_idx = meta.get("chunk_index")
+                if doc_id and rev_id and chunk_idx is not None:
+                    neighbors = await chunk_storage.get_neighbor_chunks(
+                        document_id=doc_id,
+                        revision_id=rev_id,
+                        chunk_index=chunk_idx,
+                        window=window,
+                    )
+                    for neighbor in neighbors:
+                        if keywords and settings.NEIGHBOR_FILTER_ENABLED:
+                            neighbor_text = neighbor.get("text", "").lower()
+                            if not any(kw in neighbor_text for kw in keywords):
+                                continue
 
-                            n_meta = neighbor.get("metadata", {})
-                            n_doc_id = n_meta.get("document_id")
-                            n_rev_id = n_meta.get("revision_id")
-                            n_chunk_idx = n_meta.get("chunk_index")
-                            n_uid = f"{n_doc_id}_{n_rev_id}_{n_chunk_idx}" if n_doc_id and n_rev_id and n_chunk_idx is not None else None
-                            if n_uid and n_uid not in seen_ids:
-                                seen_ids.add(n_uid)
-                                expanded_results.append({
-                                    "text": neighbor["text"],
-                                    "score": res["score"] * settings.NEIGHBOR_SCORE_MULTIPLIER,
-                                    "metadata": neighbor["metadata"],
-                                })
-                except Exception as e:
-                    pprint(f"❌ Ошибка при обработке соседей для чанка {idx}: {e}")
-                    import traceback
-                    traceback.print_exc()
-                    # Пропускаем этот чанк и продолжаем
-                    continue
-
+                        n_meta = neighbor.get("metadata", {})
+                        n_doc_id = n_meta.get("document_id")
+                        n_rev_id = n_meta.get("revision_id")
+                        n_chunk_idx = n_meta.get("chunk_index")
+                        n_uid = f"{n_doc_id}_{n_rev_id}_{n_chunk_idx}" if n_doc_id and n_rev_id and n_chunk_idx is not None else None
+                        if n_uid and n_uid not in seen_ids:
+                            seen_ids.add(n_uid)
+                            expanded_results.append({
+                                "text": neighbor["text"],
+                                "score": res["score"] * settings.NEIGHBOR_SCORE_MULTIPLIER,
+                                "metadata": neighbor["metadata"],
+                            })
+                            neighbor_count += 1
             combined = expanded_results
+            pprint(f"🔍 Добавлено {neighbor_count} соседних чанков, всего {len(combined)}")
 
-        # ========== ШАГ 9: Ограничиваем количество (top_k) ==========
+        # ========== ШАГ 10: Ограничение ==========
         combined = combined[:top_k]
         total = len(combined)
 
-        # ========== ШАГ 10: Формирование ответа ==========
+        # ========== ШАГ 11: Формирование ответа ==========
         items = [
             SearchResultItem(
                 text=res["text"],
@@ -527,10 +546,13 @@ async def search(
             for res in combined
         ]
 
+        pprint(f"✅ Найдено {total} результатов (после всех фильтров)")
+
         return SearchResponse(
             total=total,
             results=items
         )
 
     except Exception as e:
+        logger.exception("Ошибка в поиске")
         raise HTTPException(status_code=500, detail=str(e))
