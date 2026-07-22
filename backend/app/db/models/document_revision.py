@@ -90,3 +90,5 @@ class DocumentRevision(BaseModel):
     )
 
     glossary = Column(JSON, nullable=True)  # Хранит словарь {термин: определение}
+
+    glossary_language: Mapped[str | None] = mapped_column(String(10), nullable=True)

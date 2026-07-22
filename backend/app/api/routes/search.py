@@ -4,20 +4,18 @@ Search routes.
 Гибридный поиск: семантический (Qdrant) + полнотекстовый (PostgreSQL).
 Поддерживает фильтрацию по нескольким workspace, типам документов и конкретным документам.
 
-Улучшения (апрель 2026):
-- Динамическое расширение запроса через глоссарий документов.
-- Пост-фильтрация по ключевым словам (с использованием pymorphy3 для лемматизации).
-- Настройка весов RRF через конфиг.
-- Фильтрация соседних чанков по ключевым словам.
-- Универсальный подход, не зависящий от конкретного запроса.
-- Исправление опечаток (pyspellchecker).
-- Выделение ключевых фраз (n-граммы) и усиленный бустинг точных совпадений.
-- Детальное логирование для анализа результатов.
-- Увеличен `limit_multiplier` (с 5 до 7) для захвата большего числа низкоранговых чанков.
-- Расширен список стоп-слов (добавлены формы "какой").
+Мультиязычная адаптация (май 2026):
+- Использование lang_utils для детекции языка.
+- Исправление опечаток через LLM.
+- Извлечение ключевых слов и фраз для бустинга через LLM.
+- Пост-фильтрация с обязательным наличием фокусного слова.
+- Поддержка кросс-языкового полнотекстового поиска через fulltext_search.py.
 """
 
+import hashlib
+import time
 import re
+import json
 import logging
 from typing import Optional, List, Set, Dict
 from fastapi import APIRouter, Depends, HTTPException
@@ -26,9 +24,19 @@ from qdrant_client import QdrantClient
 from qdrant_client.http.models import Filter, FieldCondition, MatchValue, MatchAny
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from spellchecker import SpellChecker
-import pymorphy3
 
+from app.clients.lmstudio_sdk_client import get_client
+from app.core.lang_utils import (
+    detect_language,
+    extract_keywords,
+    is_chunk_relevant,
+    lemmatize_text,
+    translate_query,
+    morph,
+    STOP_WORDS_RU,
+    STOP_WORDS_EN,
+    get_focus_from_keywords,  # новая функция
+)
 from app.services.embeddings.bge_m3_service import BGEM3EmbeddingService
 from app.services.fulltext_search import FullTextSearchService
 from app.services.chunk_storage import ChunkStorageService
@@ -37,15 +45,15 @@ from app.api.deps import get_current_user
 from app.db.models import User, DocumentRevision, Document
 from app.db.session import get_db
 
-# ===== Инициализация =====
-morph = pymorphy3.MorphAnalyzer()
-HAS_PYMORPHY = True
-print("✅ pymorphy3 загружен, лемматизация включена")
+# Создаём один экземпляр клиента на всё приложение
+lm_client = get_client()
 
-spell_ru = SpellChecker(language='ru')
-spell_en = SpellChecker(language='en')
-HAS_SPELLCHECKER = True
-print("✅ pyspellchecker загружен, исправление опечаток включено")
+# Кэш для исправленных запросов
+_spell_cache = {}  # {hash: (timestamp, corrected_query)}
+# Кэш для ключевых слов и фраз, извлечённых через LLM
+_keyword_phrase_cache = {}  # {hash: (timestamp, {"ru_keywords": [...], "en_keywords": [...], "ru_phrases": [...], "en_phrases": [...]})}
+# Стоп-слова для fallback (не используются, если включена LLM)
+STOP_WORDS_SET = STOP_WORDS_RU | STOP_WORDS_EN
 
 router = APIRouter(prefix="/search", tags=["Search"])
 
@@ -68,112 +76,248 @@ def _fix_encoding(text: str) -> str:
         except Exception:
             return text
 
-# ------------------ Стоп-слова (русский + английский) ------------------
-# Расширенный список стоп-слов (добавлены формы "какой")
-STOP_WORDS = {
-    "ru": {
-        "а", "без", "более", "бы", "был", "была", "были", "было", "в", "вам", "вас",
-        "весь", "во", "вот", "все", "всего", "всех", "вы", "где", "да", "для", "до",
-        "его", "ее", "ей", "ему", "если", "есть", "еще", "же", "за", "из", "или",
-        "им", "их", "к", "как", "ко", "когда", "кто", "ли", "либо", "мне", "может",
-        "мы", "на", "над", "нас", "не", "него", "нее", "нем", "них", "но", "о",
-        "об", "один", "она", "они", "оно", "от", "по", "под", "при", "про", "с",
-        "сам", "сво", "себе", "себя", "сейчас", "со", "так", "такое", "там", "то",
-        "того", "тоже", "той", "только", "том", "тот", "ты", "у", "уж", "уже",
-        "чего", "чем", "что", "чтобы", "эта", "эти", "это", "этого", "этой", "этом",
-        "этот", "эту", "я", "является", "года", "лет", "числе",
-        # Добавленные формы "какой"
-        "какой", "какая", "какое", "какие", "каких", "каком", "какому", "какой-то"
-    },
-    "en": {
-        "a", "an", "the", "at", "on", "in", "of", "to", "for", "with", "without",
-        "by", "from", "up", "down", "off", "over", "under", "through", "between",
-        "among", "into", "during", "within", "upon", "toward", "than", "so", "both",
-        "each", "few", "more", "most", "other", "some", "such", "no", "nor", "not",
-        "only", "own", "same", "then", "there", "when", "where", "while", "why",
-        "will", "would", "could", "should", "might", "must"
-    }
-}
-STOP_WORDS_SET = STOP_WORDS["ru"] | STOP_WORDS["en"]
+# ------------------ Исправление опечаток через LLM ------------------
+def _correct_spelling_with_llm(query: str) -> str:
+    """
+    Исправляет опечатки в запросе с помощью LLM.
+    Возвращает исправленный запрос или исходный при ошибке.
+    """
+    if not settings.ENABLE_LLM_SPELL_CHECK:
+        logger.debug("Исправление опечаток через LLM отключено в настройках")
+        return query
 
-# ------------------ Исправление опечаток ------------------
-def _correct_spelling(query: str) -> str:
-    words = query.split()
-    corrected = []
-    for word in words:
-        clean = re.sub(r'[^\w\s]', '', word)
-        if len(clean) < 3 or clean.lower() in STOP_WORDS_SET:
-            corrected.append(word)
-            continue
-        if spell_ru.known([clean]) or spell_en.known([clean]):
-            corrected.append(word)
-            continue
-        candidates_ru = spell_ru.candidates(clean)
-        candidates_en = spell_en.candidates(clean)
-        if candidates_ru:
-            corrected.append(spell_ru.correction(clean))
-        elif candidates_en:
-            corrected.append(spell_en.correction(clean))
+    # Кэширование
+    cache_key = hashlib.md5(query.encode('utf-8')).hexdigest()
+    if cache_key in _spell_cache:
+        ts, cached = _spell_cache[cache_key]
+        if time.time() - ts < settings.SPELL_CHECK_CACHE_TTL:
+            logger.info(f"Исправление опечаток взято из кэша: '{query}' -> '{cached}'")
+            return cached
+
+    prompt = (
+        "Ты — профессиональный авиационный ассистент. Исправь орфографические ошибки в следующем запросе пользователя. "
+        "Сохрани все авиационные термины, аббревиатуры (например, FCOM, QRH, ETOPS), названия систем, числовые значения и коды. "
+        "Не меняй смысл предложения. Верни только исправленный текст без дополнительных комментариев."
+        f"\n\nЗапрос: {query}"
+    )
+
+    try:
+        logger.info(f"Отправка запроса на исправление опечаток в LLM: '{query}'")
+        response = lm_client.chat_complete(
+            messages=[{"role": "user", "content": prompt}],
+            model=settings.SPELL_CHECK_MODEL,
+            temperature=settings.SPELL_CHECK_TEMPERATURE,
+            max_tokens=settings.SPELL_CHECK_MAX_TOKENS,
+            context_length=settings.SPELL_CHECK_CONTEXT_LENGTH,
+            reload_if_context_mismatch=False,
+        )
+        corrected = response.strip()
+        if not corrected or corrected.lower() == query.lower():
+            logger.info(f"Исправление опечаток не изменило запрос: '{query}'")
+            corrected = query
         else:
-            corrected.append(word)
-    return " ".join(corrected)
+            logger.info(f"Исправление опечаток: '{query}' -> '{corrected}'")
+        _spell_cache[cache_key] = (time.time(), corrected)
+        return corrected
+    except Exception as e:
+        logger.exception(f"Ошибка при исправлении опечаток через LLM: {e}")
+        return query  # fallback
 
-# ------------------ Функции для работы с запросом ------------------
-def _extract_keywords(query: str) -> List[str]:
-    words = re.findall(r'\b[а-яa-z]{2,}\b', query.lower())
-    keywords = []
-    for word in words:
-        if len(word) < 3 or word in STOP_WORDS_SET:
+# ------------------ Извлечение ключевых слов и фраз через LLM ------------------
+def _extract_keywords_and_phrases_llm(query: str) -> Dict[str, List[str]]:
+    """
+    Извлекает ключевые слова и фразы для бустинга на русском и английском через LLM.
+    Возвращает словарь с ключами:
+      - ru_keywords
+      - en_keywords
+      - ru_phrases
+      - en_phrases
+    Если LLM отключена или произошла ошибка, возвращает пустые списки.
+    """
+    if not settings.ENABLE_LLM_KEYWORD_EXTRACTION:
+        logger.debug("Извлечение ключевых слов и фраз через LLM отключено в настройках")
+        return {"ru_keywords": [], "en_keywords": [], "ru_phrases": [], "en_phrases": []}
+
+    # Кэширование
+    cache_key = hashlib.md5(query.encode('utf-8')).hexdigest()
+    if cache_key in _keyword_phrase_cache:
+        ts, cached = _keyword_phrase_cache[cache_key]
+        if time.time() - ts < settings.KEYWORD_EXTRACTION_CACHE_TTL:
+            logger.info(f"Ключевые слова и фразы взяты из кэша: {cached}")
+            return cached
+
+    prompt = (
+        "Ты — помощник по авиационной документации. Извлеки из запроса пользователя:\n"
+        "1. Ключевые слова (отдельные термины, сущности) на русском и английском. Дай 2–3 ключевых слова, которые точно отражают суть запроса. "
+        "Избегай обобщённых синонимов, если они не являются прямыми эквивалентами (например, для 'сезонная подготовка' не используй 'дополнительные тренировки').\n"
+        "2. Словосочетания (фразы из 2–4 слов) на русском и английском, которые наиболее точно отражают суть запроса и могут встречаться в авиационной документации как устойчивые выражения. "
+        "Фразы должны быть дословными формулировками, реально используемыми в документах (например, 'проведение сезонной подготовки', 'контроль выполнения SOP').\n"
+        "**Важно:** русские слова и фразы должны быть только на русском языке, английские — только на английском. Не смешивай языки в одном списке.\n"
+        "Верни только JSON с полями: ru_keywords, en_keywords, ru_phrases, en_phrases.\n"
+        "Пример для запроса 'Обязанности пилота-инструктора':\n"
+        "{\n"
+        "  \"ru_keywords\": [\"пилот-инструктор\", \"обязанности\"],\n"
+        "  \"en_keywords\": [\"pilot instructor\", \"duties\"],\n"
+        "  \"ru_phrases\": [\"обязанности пилота-инструктора\", \"выполнение функций инструктора\"],\n"
+        "  \"en_phrases\": [\"duties of pilot instructor\", \"instructor responsibilities\"]\n"
+        "}\n"
+        f"\nЗапрос: {query}"
+    )
+
+    try:
+        logger.info(f"Отправка запроса на извлечение ключевых слов и фраз в LLM: '{query}'")
+        response = lm_client.chat_complete(
+            messages=[{"role": "user", "content": prompt}],
+            model=settings.KEYWORD_EXTRACTION_MODEL,
+            temperature=settings.KEYWORD_EXTRACTION_TEMPERATURE,
+            max_tokens=settings.KEYWORD_EXTRACTION_MAX_TOKENS,
+            context_length=settings.KEYWORD_EXTRACTION_CONTEXT_LENGTH,
+            reload_if_context_mismatch=False,
+        )
+        # Парсим JSON-ответ
+        data = json.loads(response.strip())
+        result = {
+            "ru_keywords": data.get("ru_keywords", []),
+            "en_keywords": data.get("en_keywords", []),
+            "ru_phrases": data.get("ru_phrases", []),
+            "en_phrases": data.get("en_phrases", []),
+        }
+        _keyword_phrase_cache[cache_key] = (time.time(), result)
+        logger.info(f"Извлечены ключевые слова и фразы: {result}")
+        return result
+    except json.JSONDecodeError as e:
+        logger.exception(f"Ошибка парсинга JSON при извлечении ключевых слов и фраз: {e}. Ответ: {response[:200]}")
+        return {"ru_keywords": [], "en_keywords": [], "ru_phrases": [], "en_phrases": []}
+    except Exception as e:
+        logger.exception(f"Ошибка при извлечении ключевых слов и фраз через LLM: {e}")
+        return {"ru_keywords": [], "en_keywords": [], "ru_phrases": [], "en_phrases": []}
+
+# ------------------ Fallback функции (используются если LLM отключена) ------------------
+def _extract_phrases_fallback(query: str, lang: str, max_ngram: int = 2) -> List[str]:
+    """
+    Упрощённый fallback для извлечения фраз, если LLM не доступна.
+    Использует старую эвристику (лемматизация + биграммы с фокусным словом).
+    """
+    from app.core.lang_utils import find_focus_word, get_stop_words, is_abbreviation, lemmatize_text, morph
+    if not query:
+        return []
+
+    lemmatized = lemmatize_text(query, lang)
+    words = lemmatized.split()
+    stop = get_stop_words(lang)
+    significant = []
+    for w in words:
+        if w in stop or len(w) < 2:
             continue
-        if HAS_PYMORPHY and morph:
-            parsed = morph.parse(word)[0]
-            lemma = parsed.normal_form
-            if lemma not in STOP_WORDS_SET:
-                keywords.append(lemma)
+        if is_abbreviation(w):
+            significant.append(w)
+            continue
+        if lang == 'ru':
+            parsed = morph.parse(w)[0]
+            if parsed.tag.POS not in ('NOUN', 'ADJF', 'ADJS'):
                 continue
-        keywords.append(word)
-    return list(set(keywords))
+            w = parsed.normal_form
+        significant.append(w)
 
-def _extract_phrases(query: str, max_ngram: int = 3) -> List[str]:
-    words = re.findall(r'\b[а-яa-z]+\b', query.lower())
+    # Разбиваем составные термины (содержат дефис)
+    expanded = []
+    for w in significant:
+        if '-' in w:
+            parts = w.split('-')
+            expanded.extend(parts)
+            expanded.append(w)
+        else:
+            expanded.append(w)
+    significant = list(dict.fromkeys(expanded))
+    if not significant:
+        return []
+
+    focus = find_focus_word(significant, lang)
+    if not focus:
+        focus = significant[0]
+
     phrases = []
-    for n in range(2, max_ngram+1):
-        for i in range(len(words)-n+1):
-            phrase = " ".join(words[i:i+n])
-            if not all(w in STOP_WORDS_SET for w in words[i:i+n]):
+    for n in range(2, max_ngram + 1):
+        for i in range(len(significant) - n + 1):
+            phrase = " ".join(significant[i:i+n])
+            if focus in phrase:
                 phrases.append(phrase)
-    return list(set(phrases))
+    return list(dict.fromkeys(phrases))[:10]
 
-def _boost_exact_matches(items: List[dict], query: str) -> List[dict]:
+# ------------------ Функция проверки релевантности с фокусным словом ------------------
+def is_chunk_relevant_with_focus(
+    chunk_text: str,
+    keywords: List[str],
+    focus_word: Optional[str] = None,
+    threshold: float = 0.67
+) -> bool:
     """
-    Усиленный бустинг точных совпадений.
-    - За каждую найденную фразу (n-грамму) добавляется бонус 0.1.
-    - Если найдена полная фраза (все ключевые слова запроса в любом порядке), добавляется бонус 0.5.
+    Проверяет релевантность чанка с учётом фокусного слова.
+    Если focus_word задан, требует его наличия И хотя бы одного другого ключевого слова.
+    Иначе использует стандартную логику (порог).
     """
-    phrases = _extract_phrases(query)
-    keywords = _extract_keywords(query)
-    # Полная фраза из ключевых слов (порядок не важен, проверяем наличие всех)
-    full_phrase_terms = " ".join(keywords)  # просто строка для проверки, но нужно проверять наличие каждого слова
+    if not keywords:
+        return True
+
+    text_lower = chunk_text.lower()
+    found = sum(1 for kw in keywords if kw in text_lower)
+    total = len(keywords)
+
+    if focus_word:
+        # Проверяем наличие фокусного слова
+        has_focus = focus_word in text_lower
+        if not has_focus:
+            return False
+        # Требуем хотя бы одно другое ключевое слово (если есть другие слова)
+        other_keywords = [kw for kw in keywords if kw != focus_word]
+        if not other_keywords:
+            # Если других слов нет, то достаточно фокуса (но это редкий случай)
+            return True
+        has_other = any(kw in text_lower for kw in other_keywords)
+        return has_other
+    else:
+        # Старая логика
+        if total <= 2:
+            return found == total
+        required = max(2, int(total * threshold))
+        return found >= required
+
+# ------------------ Бустинг точных совпадений ------------------
+def _boost_exact_matches(
+    items: List[dict],
+    query: str,
+    lang: str,
+    keywords_by_lang: Dict[str, List[str]] = None,
+    phrases_by_lang: Dict[str, List[str]] = None,
+) -> List[dict]:
+    """
+    Усиленный бустинг точных совпадений с учётом языка чанка.
+    Использует ключевые слова и фразы, полученные от LLM (или fallback).
+    """
+    if keywords_by_lang is None:
+        keywords_by_lang = {}
+    if phrases_by_lang is None:
+        phrases_by_lang = {}
 
     for item in items:
+        chunk_lang = item.get("metadata", {}).get("language", "en")
+        keywords = keywords_by_lang.get(chunk_lang, [])
+        phrases = phrases_by_lang.get(chunk_lang, [])
         text = item.get("text", "").lower()
         boost = 0.0
-
-        # Бустинг за наличие любых n-грамм
         for phrase in phrases:
             if phrase in text:
                 boost += 0.1
-        # Дополнительный бонус, если все ключевые слова присутствуют
         if keywords:
             all_present = all(kw in text for kw in keywords)
             if all_present:
                 boost += 0.5
-
         if boost > 0:
             item["score"] = item["score"] * (1 + boost)
             item["score"] = min(item["score"], 1.0)
     return items
 
+# ------------------ Расширение запроса через глоссарий ------------------
 async def _expand_query_with_glossary(
     query: str,
     db: AsyncSession,
@@ -182,6 +326,8 @@ async def _expand_query_with_glossary(
 ) -> str:
     if not settings.ENABLE_QUERY_EXPANSION:
         return query
+
+    query_lang = detect_language(query)
 
     stmt = select(DocumentRevision).join(Document)
     conditions = []
@@ -195,33 +341,49 @@ async def _expand_query_with_glossary(
     result = await db.execute(stmt)
     revisions = result.scalars().all()
 
-    glossary: Dict[str, str] = {}
+    glossaries_by_lang = {}
     for rev in revisions:
         if rev.glossary and isinstance(rev.glossary, dict):
-            glossary.update(rev.glossary)
+            lang = getattr(rev, 'glossary_language', None)
+            if not lang:
+                sample = " ".join(list(rev.glossary.keys())[:3])
+                lang = detect_language(sample) if sample else 'en'
+            if lang not in glossaries_by_lang:
+                glossaries_by_lang[lang] = {}
+            glossaries_by_lang[lang].update(rev.glossary)
 
-    if not glossary:
+    if not glossaries_by_lang:
         pprint("ℹ️ Глоссарий не найден для выбранных документов")
         return query
 
-    keywords = _extract_keywords(query)
+    keywords = extract_keywords(query, query_lang)
     if not keywords:
         pprint("ℹ️ Нет ключевых слов для поиска в глоссарии")
         return query
 
-    pprint(f"🔍 Поиск в глоссарии для терминов: {keywords}")
+    pprint(f"🔍 Поиск в глоссарии для терминов: {keywords} (язык запроса: {query_lang})")
 
     expansions = []
-    for kw in keywords:
-        found = False
-        for term, definition in glossary.items():
-            term_lower = term.lower()
-            if kw in term_lower or term_lower in kw:
-                expansions.append(definition)
-                found = True
-                pprint(f"   ✅ Найдено определение для '{kw}': '{term}' → {definition[:50]}...")
-        if not found:
-            pprint(f"   ❌ Не найдено определение для '{kw}'")
+    for glossary_lang, glossary in glossaries_by_lang.items():
+        if glossary_lang == query_lang:
+            search_keywords = keywords
+        else:
+            translated_query = translate_query(query, glossary_lang, client=lm_client)
+            if translated_query == query:
+                continue
+            search_keywords = extract_keywords(translated_query, glossary_lang)
+            pprint(f"   Перевод терминов для глоссария ({glossary_lang}): {search_keywords}")
+
+        for kw in search_keywords:
+            found = False
+            for term, definition in glossary.items():
+                term_lower = term.lower()
+                if kw in term_lower or term_lower in kw:
+                    expansions.append(definition)
+                    found = True
+                    pprint(f"   ✅ Найдено определение для '{kw}' (язык глоссария: {glossary_lang}): '{term}' → {definition[:50]}...")
+            if not found:
+                pprint(f"   ❌ Не найдено определение для '{kw}' в глоссарии языка {glossary_lang}")
 
     if expansions:
         unique_expansions = list(set(expansions))[:5]
@@ -231,16 +393,6 @@ async def _expand_query_with_glossary(
 
     pprint("ℹ️ Расширение запроса не дало результатов (нет совпадений в глоссарии)")
     return query
-
-def _filter_by_keywords(items: List[dict], keywords: List[str]) -> List[dict]:
-    if not keywords or not settings.ENABLE_POST_FILTERING:
-        return items
-    filtered = []
-    for item in items:
-        text = item.get("text", "").lower()
-        if any(kw in text for kw in keywords):
-            filtered.append(item)
-    return filtered
 
 # ------------------ Модели данных ------------------
 class SearchQuery(BaseModel):
@@ -333,15 +485,51 @@ async def search(
     try:
         # ========== ШАГ 1: Предобработка запроса ==========
         original_query = search_query.query
+        query_lang = detect_language(original_query)
+        pprint(f"🔍 Оригинальный запрос: {original_query}")
+
+        # Начинаем сессию для лёгких LLM-задач
+        try:
+            lm_client.begin_session(settings.SPELL_CHECK_MODEL, settings.LIGHT_MODEL_CONTEXT_LENGTH)
+        except Exception as e:
+            logger.error(f"Не удалось начать сессию для модели {settings.SPELL_CHECK_MODEL}: {e}")
 
         if settings.ENABLE_SPELL_CHECK:
-            corrected_query = _correct_spelling(original_query)
+            corrected_query = _correct_spelling_with_llm(original_query)
             if corrected_query != original_query:
                 pprint(f"🔍 Исправленный запрос: {corrected_query}")
             original_query = corrected_query
 
-        keywords = _extract_keywords(original_query)
-        phrases = _extract_phrases(original_query)
+        # Извлечение ключевых слов и фраз через LLM (или fallback)
+        if settings.ENABLE_LLM_KEYWORD_EXTRACTION:
+            data = _extract_keywords_and_phrases_llm(original_query)
+            keywords_ru = data.get("ru_keywords", [])
+            keywords_en = data.get("en_keywords", [])
+            phrases_ru = data.get("ru_phrases", [])
+            phrases_en = data.get("en_phrases", [])
+            pprint(f"🔍 Ключевые слова (LLM): RU={keywords_ru}, EN={keywords_en}")
+            pprint(f"🔍 Фразы для бустинга (LLM): RU={phrases_ru}, EN={phrases_en}")
+            # Объединяем для совместимости
+            keywords = keywords_ru if keywords_ru else keywords_en
+            phrases = phrases_ru if phrases_ru else phrases_en
+        else:
+            # Fallback на старые методы
+            keywords = extract_keywords(original_query, query_lang)
+            keywords_ru = keywords if query_lang == 'ru' else []
+            keywords_en = keywords if query_lang == 'en' else []
+            phrases = _extract_phrases_fallback(original_query, query_lang)
+            phrases_ru = phrases if query_lang == 'ru' else []
+            phrases_en = phrases if query_lang == 'en' else []
+            pprint(f"🔍 Ключевые слова (fallback): {keywords}")
+            pprint(f"🔍 Фразы для бустинга (fallback): {phrases}")
+
+        # Находим фокусное слово для каждого языка
+        focus_ru = get_focus_from_keywords(keywords_ru, 'ru', original_query) if keywords_ru else None
+        focus_en = get_focus_from_keywords(keywords_en, 'en', original_query) if keywords_en else None
+        if focus_ru:
+            pprint(f"🔍 Фокусное слово (RU): {focus_ru}")
+        if focus_en:
+            pprint(f"🔍 Фокусное слово (EN): {focus_en}")
 
         expanded_query = await _expand_query_with_glossary(
             query=original_query,
@@ -353,11 +541,8 @@ async def search(
         pprint(f"🔍 Исходный запрос: {original_query}")
         if expanded_query != original_query:
             pprint(f"🔍 Расширенный запрос: {expanded_query}")
-        pprint(f"🔍 Ключевые слова: {keywords}")
-        pprint(f"🔍 Фразы для бустинга: {phrases}")
 
         # ========== ШАГ 2: Настройка параметров ==========
-        # Увеличиваем лимит до 7, чтобы гарантировать попадание низкоранговых чанков
         limit_multiplier = 7
         top_k = search_query.top_k if search_query.top_k else settings.DEFAULT_SEARCH_TOP_K
         search_limit = top_k * limit_multiplier
@@ -372,6 +557,7 @@ async def search(
             client = QdrantClient(
                 host=settings.QDRANT_HOST,
                 port=settings.QDRANT_PORT,
+                timeout=settings.QDRANT_TIMEOUT,
             )
 
             must_conditions = []
@@ -460,19 +646,41 @@ async def search(
                 vector_weight=settings.RRF_VECTOR_WEIGHT,
             )
             pprint(f"🔍 После RRF: {len(combined)} чанков")
-            # Логируем первые 5 чанков для отладки
             for i, c in enumerate(combined[:5]):
                 pprint(f"   [{i+1}] score={c['score']:.4f}, text: {c['text'][:100]}...")
 
-        # ========== ШАГ 6: Пост-фильтрация ==========
-        if keywords and settings.ENABLE_POST_FILTERING:
-            combined = _filter_by_keywords(combined, keywords)
-            pprint(f"🔍 После фильтрации осталось {len(combined)} чанков")
+        # ========== ШАГ 6: Пост-фильтрация с фокусным словом ==========
+        if settings.ENABLE_POST_FILTERING:
+            before_filter = len(combined)
+            filtered = []
+            for r in combined:
+                chunk_lang = r.get("metadata", {}).get("language", "en")
+                if chunk_lang == 'ru':
+                    chunk_keywords = keywords_ru
+                    focus = focus_ru
+                else:
+                    chunk_keywords = keywords_en
+                    focus = focus_en
+                if not chunk_keywords:
+                    filtered.append(r)
+                    continue
+                chunk_text = r.get("text", "")
+                lemmatized_chunk = lemmatize_text(chunk_text, chunk_lang)
+                if is_chunk_relevant_with_focus(lemmatized_chunk, chunk_keywords, focus):
+                    filtered.append(r)
+            combined = filtered
+            pprint(f"🔍 После фильтрации (с учётом языка и фокусного слова): {len(combined)} чанков (было {before_filter})")
 
         # ========== ШАГ 7: Бустинг точных совпадений ==========
-        if phrases or keywords:
-            combined = _boost_exact_matches(combined, original_query)
-            pprint(f"🔍 После бустинга точных совпадений (фраз: {len(phrases)}, ключевых слов: {len(keywords)})")
+        if keywords_ru or keywords_en or phrases_ru or phrases_en:
+            combined = _boost_exact_matches(
+                combined,
+                original_query,
+                query_lang,
+                {"ru": keywords_ru, "en": keywords_en},
+                {"ru": phrases_ru, "en": phrases_en},
+            )
+            pprint(f"🔍 После бустинга точных совпадений")
 
         # ========== ШАГ 8: Порог score ==========
         threshold = settings.SEARCH_SCORE_THRESHOLD
@@ -511,10 +719,24 @@ async def search(
                         window=window,
                     )
                     for neighbor in neighbors:
-                        if keywords and settings.NEIGHBOR_FILTER_ENABLED:
+                        chunk_lang = neighbor.get("metadata", {}).get("language", "en")
+                        # Если есть фокусное слово, используем его для фильтрации соседей
+                        focus = focus_ru if chunk_lang == 'ru' else focus_en
+                        chunk_keywords = keywords_ru if chunk_lang == 'ru' else keywords_en
+                        if chunk_keywords and settings.NEIGHBOR_FILTER_ENABLED:
                             neighbor_text = neighbor.get("text", "").lower()
-                            if not any(kw in neighbor_text for kw in keywords):
-                                continue
+                            # Проверяем: если есть фокус, то он должен присутствовать
+                            if focus:
+                                if focus not in neighbor_text:
+                                    continue
+                                # И хотя бы одно другое ключевое слово
+                                other_keywords = [kw for kw in chunk_keywords if kw != focus]
+                                if other_keywords and not any(kw in neighbor_text for kw in other_keywords):
+                                    continue
+                            else:
+                                # Без фокуса — простая проверка любого ключевого слова
+                                if not any(kw in neighbor_text for kw in chunk_keywords):
+                                    continue
 
                         n_meta = neighbor.get("metadata", {})
                         n_doc_id = n_meta.get("document_id")
@@ -553,6 +775,31 @@ async def search(
             results=items
         )
 
+
     except Exception as e:
+
         logger.exception("Ошибка в поиске")
+
         raise HTTPException(status_code=500, detail=str(e))
+
+    finally:
+
+        logger.info("🔚 Завершение поиска, выгрузка моделей")
+
+        try:
+
+            lm_client.end_session(settings.SPELL_CHECK_MODEL)
+
+        except Exception as e:
+
+            logger.error(f"Ошибка завершения сессии: {e}")
+
+        # Выгружаем агрегационную модель, если она загружена
+
+        try:
+
+            lm_client.unload_model(settings.AGGREGATION_MODEL)
+
+        except Exception as e:
+
+            logger.error(f"Ошибка выгрузки агрегационной модели: {e}")

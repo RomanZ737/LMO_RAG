@@ -18,9 +18,9 @@ async def main():
         print("Укажите ID ревизии: python -m scripts.reindex_one 119")
         return
     revision_id = int(sys.argv[1])
-    print(f"Запуск переиндексации ревизии {revision_id}...")
+    print(f"🔄 Запуск переиндексации ревизии {revision_id}...")
     await reindex_revision(revision_id)
-    print(f"Переиндексация ревизии {revision_id} завершена.")
+    print(f"✅ Переиндексация ревизии {revision_id} завершена.")
 
 
 if __name__ == "__main__":

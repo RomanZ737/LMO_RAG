@@ -78,6 +78,7 @@ class DocumentRevisions(models.Model):
     updated_at = models.DateTimeField()
     processing_status = models.CharField(max_length=20, default='PENDING')
     glossary = SafeJSONField(blank=True, null=True)
+    glossary_language = models.CharField(max_length=10, blank=True, null=True)
 
     class Meta:
         managed = False
