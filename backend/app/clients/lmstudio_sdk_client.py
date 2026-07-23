@@ -63,23 +63,57 @@ class LMStudioSDKClient:
 
     def _get_or_load_model(self, model_key: str, required_context: Optional[int] = None,
                            reload_if_context_mismatch: bool = True):
-        logger.debug(f"🔍 _get_or_load_model: model='{model_key}', context={required_context}, reload_if_mismatch={reload_if_context_mismatch}")
+        logger.debug(
+            f"🔍 _get_or_load_model: model='{model_key}', context={required_context}, reload_if_mismatch={reload_if_context_mismatch}")
 
-        # 1. Сессия
+        # 1. Проверяем сессию (абсолютный приоритет)
         if model_key in self._session_models:
             logger.info(f"📌 Модель '{model_key}' взята из сессии (без проверки контекста)")
             return self._session_models[model_key]
 
-        # 2. Кэш клиента
+        # 2. Проверяем кэш, но только если либо не требуется перезагрузка, либо контекст достаточен
         if model_key in self._loaded_models:
-            logger.info(f"📌 Модель '{model_key}' взята из кэша клиента")
-            return self._loaded_models[model_key]
+            cached_model = self._loaded_models[model_key]
+            # Получаем текущий контекст из кэша (если есть)
+            current_context = None
+            try:
+                if hasattr(cached_model, 'get_context_length'):
+                    current_context = cached_model.get_context_length()
+            except:
+                pass
 
-        # 3. Проверка в LM Studio
+            # Если перезагрузка не нужна — используем как есть
+            if not reload_if_context_mismatch:
+                logger.info(f"📌 Модель '{model_key}' взята из кэша (reload_if_context_mismatch=False)")
+                return cached_model
+
+            # Если контекст не требуется или модель без контекста — используем
+            if required_context is None:
+                logger.info(f"📌 Модель '{model_key}' взята из кэша (required_context=None)")
+                return cached_model
+
+            # Проверяем, достаточен ли контекст (с запасом 20%)
+            required_with_buffer = int(required_context * 1.2)
+            if current_context is not None and current_context >= required_with_buffer:
+                logger.info(
+                    f"📌 Модель '{model_key}' взята из кэша (контекст достаточен: {current_context} >= {required_with_buffer})")
+                return cached_model
+            else:
+                # Контекст недостаточен — выгружаем из кэша и удаляем
+                logger.warning(
+                    f"🔄 Контекст кэшированной модели недостаточен ({current_context} < {required_with_buffer}), выгружаем и загружаем заново")
+                try:
+                    self.client.llm.unload(model_key)
+                except Exception as e:
+                    logger.warning(f"⚠️ Ошибка при выгрузке модели {model_key}: {e}")
+                del self._loaded_models[model_key]
+
+        # 3. Проверяем, загружена ли модель в LM Studio (вне клиента)
         try:
             loaded_models = self.client.llm.list_loaded()
             existing_model = None
             current_context = None
+
             for model_info in loaded_models:
                 key = getattr(model_info, 'key', None)
                 if key == model_key:
@@ -93,21 +127,23 @@ class LMStudioSDKClient:
 
                 if required_context is None:
                     self._loaded_models[model_key] = existing_model
-                    logger.info(f"✅ Используем существующую модель (context required=None)")
+                    logger.info(f"✅ Используем существующую модель (required_context=None)")
                     return existing_model
 
                 if not reload_if_context_mismatch:
                     self._loaded_models[model_key] = existing_model
-                    logger.info(f"✅ Используем существующую модель (reload_if_context_mismatch=False), контекст {current_context}")
+                    logger.info(f"✅ Используем существующую модель (reload_if_context_mismatch=False)")
                     return existing_model
 
                 required_with_buffer = int(required_context * 1.2)
                 if current_context is not None and current_context >= required_with_buffer:
                     self._loaded_models[model_key] = existing_model
-                    logger.info(f"✅ Используем существующую модель (контекст достаточен: {current_context} >= {required_with_buffer})")
+                    logger.info(
+                        f"✅ Используем существующую модель (контекст достаточен: {current_context} >= {required_with_buffer})")
                     return existing_model
                 else:
-                    logger.warning(f"🔄 Контекст недостаточен ({current_context} < {required_with_buffer}), выгружаем модель")
+                    logger.warning(
+                        f"🔄 Контекст существующей модели недостаточен ({current_context} < {required_with_buffer}), выгружаем")
                     self.client.llm.unload(model_key)
                     # после выгрузки она больше не существует
             else:

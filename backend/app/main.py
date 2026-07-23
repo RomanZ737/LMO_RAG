@@ -24,10 +24,15 @@ app = FastAPI(
     version=settings.VERSION,
 )
 
-# CORS
+# ----- CORS (исправлено) -----
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:8001",
+        "http://127.0.0.1:8001",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -55,22 +60,17 @@ print("📌 Зарегистрированные маршруты:")
 for route in app.routes:
     print(f"   {route.path}")
 
-
 # ----- ПРЯМОЙ ЭНДПОИНТ ДЛЯ ТЕСТА (должен работать) -----
 @app.post("/direct-upload")
 async def direct_upload():
     print("🔵🔵🔵 Прямой эндпоинт сработал!", flush=True)
     return {"message": "direct"}
 
-
 @app.get("/")
 async def root():
     return {"message": "LMO_RAG API is running"}
 
-
 # ----- УПРОЩЁННЫЙ ЭНДПОИНТ ВНУТРИ MAIN ДЛЯ ТЕСТА (если /documents не работает) -----
-# Этот эндпоинт будет доступен по адресу /test-upload
-# и поможет проверить, работает ли загрузка файлов без зависимостей.
 from fastapi import UploadFile, File
 
 @app.post("/test-upload")

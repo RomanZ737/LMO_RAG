@@ -25,17 +25,15 @@ from qdrant_client.http.models import Filter, FieldCondition, MatchValue, MatchA
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from app.services.chunk_filter import filter_chunks_with_llm
+from app.services.llm.aggregation import AggregationService
 from app.clients.lmstudio_sdk_client import get_client
 from app.core.lang_utils import (
     detect_language,
     extract_keywords,
-    is_chunk_relevant,
-    lemmatize_text,
     translate_query,
-    morph,
     STOP_WORDS_RU,
     STOP_WORDS_EN,
-    get_focus_from_keywords,  # новая функция
 )
 from app.services.embeddings.bge_m3_service import BGEM3EmbeddingService
 from app.services.fulltext_search import FullTextSearchService
@@ -95,9 +93,10 @@ def _correct_spelling_with_llm(query: str) -> str:
             return cached
 
     prompt = (
-        "Ты — профессиональный авиационный ассистент. Исправь орфографические ошибки в следующем запросе пользователя. "
-        "Сохрани все авиационные термины, аббревиатуры (например, FCOM, QRH, ETOPS), названия систем, числовые значения и коды. "
-        "Не меняй смысл предложения. Верни только исправленный текст без дополнительных комментариев."
+        "Ты — профессиональный авиационный ассистент. Исправь только явные орфографические ошибки в запросе пользователя. "
+        "НЕ ЗАМЕНЯЙ авиационные термины на синонимы. Например, 'закрылки' нельзя заменять на 'закрывающие дюймы'. "
+        "Сохрани все английские термины в оригинале (например, trailing flaps, alternate flap extension system). "
+        "Верни только исправленный текст без дополнительных комментариев."
         f"\n\nЗапрос: {query}"
     )
 
@@ -523,13 +522,13 @@ async def search(
             pprint(f"🔍 Ключевые слова (fallback): {keywords}")
             pprint(f"🔍 Фразы для бустинга (fallback): {phrases}")
 
-        # Находим фокусное слово для каждого языка
-        focus_ru = get_focus_from_keywords(keywords_ru, 'ru', original_query) if keywords_ru else None
-        focus_en = get_focus_from_keywords(keywords_en, 'en', original_query) if keywords_en else None
-        if focus_ru:
-            pprint(f"🔍 Фокусное слово (RU): {focus_ru}")
-        if focus_en:
-            pprint(f"🔍 Фокусное слово (EN): {focus_en}")
+        # # Находим фокусное слово для каждого языка
+        # focus_ru = get_focus_from_keywords(keywords_ru, 'ru', original_query) if keywords_ru else None
+        # focus_en = get_focus_from_keywords(keywords_en, 'en', original_query) if keywords_en else None
+        # if focus_ru:
+        #     pprint(f"🔍 Фокусное слово (RU): {focus_ru}")
+        # if focus_en:
+        #     pprint(f"🔍 Фокусное слово (EN): {focus_en}")
 
         expanded_query = await _expand_query_with_glossary(
             query=original_query,
@@ -543,7 +542,7 @@ async def search(
             pprint(f"🔍 Расширенный запрос: {expanded_query}")
 
         # ========== ШАГ 2: Настройка параметров ==========
-        limit_multiplier = 7
+        limit_multiplier = settings.SEARCH_LIMIT_MULTIPLIER
         top_k = search_query.top_k if search_query.top_k else settings.DEFAULT_SEARCH_TOP_K
         search_limit = top_k * limit_multiplier
         pprint(f"🔍 Параметры: top_k={top_k}, search_limit={search_limit}, RRF_TEXT_WEIGHT={settings.RRF_TEXT_WEIGHT}")
@@ -602,6 +601,7 @@ async def search(
             )
 
             for point in search_result.points:
+                print(f"🔍 Qdrant point id: {point.id}, score: {point.score}")
                 semantic_results.append(({"payload": point.payload}, point.score))
 
         # ========== ШАГ 4: Полнотекстовый поиск ==========
@@ -650,44 +650,48 @@ async def search(
                 pprint(f"   [{i+1}] score={c['score']:.4f}, text: {c['text'][:100]}...")
 
         # ========== ШАГ 6: Пост-фильтрация с фокусным словом ==========
-        if settings.ENABLE_POST_FILTERING:
-            before_filter = len(combined)
-            filtered = []
-            for r in combined:
-                chunk_lang = r.get("metadata", {}).get("language", "en")
-                if chunk_lang == 'ru':
-                    chunk_keywords = keywords_ru
-                    focus = focus_ru
-                else:
-                    chunk_keywords = keywords_en
-                    focus = focus_en
-                if not chunk_keywords:
-                    filtered.append(r)
-                    continue
-                chunk_text = r.get("text", "")
-                lemmatized_chunk = lemmatize_text(chunk_text, chunk_lang)
-                if is_chunk_relevant_with_focus(lemmatized_chunk, chunk_keywords, focus):
-                    filtered.append(r)
-            combined = filtered
-            pprint(f"🔍 После фильтрации (с учётом языка и фокусного слова): {len(combined)} чанков (было {before_filter})")
+        # if settings.ENABLE_POST_FILTERING:
+        #     before_filter = len(combined)
+        #     filtered = []
+        #     for r in combined:
+        #         chunk_lang = r.get("metadata", {}).get("language", "en")
+        #         if chunk_lang == 'ru':
+        #             chunk_keywords = keywords_ru
+        #             focus = focus_ru
+        #         else:
+        #             chunk_keywords = keywords_en
+        #             focus = focus_en
+        #         if not chunk_keywords:
+        #             filtered.append(r)
+        #             continue
+        #         chunk_text = r.get("text", "")
+        #         lemmatized_chunk = lemmatize_text(chunk_text, chunk_lang)
+        #         if is_chunk_relevant_with_focus(lemmatized_chunk, chunk_keywords, focus):
+        #             filtered.append(r)
+        #     combined = filtered
+        #     pprint(f"🔍 После фильтрации (с учётом языка и фокусного слова): {len(combined)} чанков (было {before_filter})")
+
 
         # ========== ШАГ 7: Бустинг точных совпадений ==========
-        if keywords_ru or keywords_en or phrases_ru or phrases_en:
-            combined = _boost_exact_matches(
-                combined,
-                original_query,
-                query_lang,
-                {"ru": keywords_ru, "en": keywords_en},
-                {"ru": phrases_ru, "en": phrases_en},
-            )
-            pprint(f"🔍 После бустинга точных совпадений")
+        if getattr(settings, 'ENABLE_BOOSTING', True):
+            if keywords_ru or keywords_en or phrases_ru or phrases_en:
+                combined = _boost_exact_matches(
+                    combined,
+                    original_query,
+                    query_lang,
+                    {"ru": keywords_ru, "en": keywords_en},
+                    {"ru": phrases_ru, "en": phrases_en},
+                )
+                pprint(f"🔍 После бустинга точных совпадений")
+        else:
+            pprint(f"ℹ️ Бустинг отключён (ENABLE_BOOSTING=False)")
 
         # ========== ШАГ 8: Порог score ==========
         threshold = settings.SEARCH_SCORE_THRESHOLD
         if threshold > 0:
             combined = [res for res in combined if res["score"] >= threshold]
 
-        # ========== ШАГ 9: Соседние чанки ==========
+        # ========== ШАГ 9: Соседние чанки с LLM-фильтрацией (ChunkRAG) ==========
         if search_query.search_type != "fulltext" and combined:
             chunk_storage = ChunkStorageService(db)
             expanded_results = []
@@ -695,6 +699,7 @@ async def search(
             window = settings.NEIGHBOR_WINDOW
             pprint(f"🔄 Добавление соседних чанков (window={window})...")
 
+            # ---- 1. Добавляем основные чанки ----
             for res in combined:
                 meta = res.get("metadata", {})
                 doc_id = meta.get("document_id")
@@ -705,7 +710,8 @@ async def search(
                     seen_ids.add(uid)
                 expanded_results.append(res)
 
-            neighbor_count = 0
+            # ---- 2. Собираем всех соседей ----
+            all_neighbors = []
             for res in combined:
                 meta = res.get("metadata", {})
                 doc_id = meta.get("document_id")
@@ -718,41 +724,92 @@ async def search(
                         chunk_index=chunk_idx,
                         window=window,
                     )
-                    for neighbor in neighbors:
-                        chunk_lang = neighbor.get("metadata", {}).get("language", "en")
-                        # Если есть фокусное слово, используем его для фильтрации соседей
-                        focus = focus_ru if chunk_lang == 'ru' else focus_en
-                        chunk_keywords = keywords_ru if chunk_lang == 'ru' else keywords_en
-                        if chunk_keywords and settings.NEIGHBOR_FILTER_ENABLED:
-                            neighbor_text = neighbor.get("text", "").lower()
-                            # Проверяем: если есть фокус, то он должен присутствовать
-                            if focus:
-                                if focus not in neighbor_text:
-                                    continue
-                                # И хотя бы одно другое ключевое слово
-                                other_keywords = [kw for kw in chunk_keywords if kw != focus]
-                                if other_keywords and not any(kw in neighbor_text for kw in other_keywords):
-                                    continue
-                            else:
-                                # Без фокуса — простая проверка любого ключевого слова
-                                if not any(kw in neighbor_text for kw in chunk_keywords):
-                                    continue
+                    all_neighbors.extend(neighbors)
 
-                        n_meta = neighbor.get("metadata", {})
-                        n_doc_id = n_meta.get("document_id")
-                        n_rev_id = n_meta.get("revision_id")
-                        n_chunk_idx = n_meta.get("chunk_index")
-                        n_uid = f"{n_doc_id}_{n_rev_id}_{n_chunk_idx}" if n_doc_id and n_rev_id and n_chunk_idx is not None else None
-                        if n_uid and n_uid not in seen_ids:
-                            seen_ids.add(n_uid)
-                            expanded_results.append({
-                                "text": neighbor["text"],
-                                "score": res["score"] * settings.NEIGHBOR_SCORE_MULTIPLIER,
-                                "metadata": neighbor["metadata"],
-                            })
-                            neighbor_count += 1
+            pprint(f"📊 Собрано {len(all_neighbors)} соседних чанков (до фильтрации)")
+
+            # ---- 2.1. Дедупликация и сортировка соседей ----
+            if all_neighbors:
+                # Создаём словарь для дедупликации по uid
+                unique_neighbors = {}
+                for neighbor in all_neighbors:
+                    n_meta = neighbor.get("metadata", {})
+                    n_doc_id = n_meta.get("document_id")
+                    n_rev_id = n_meta.get("revision_id")
+                    n_chunk_idx = n_meta.get("chunk_index")
+                    n_uid = f"{n_doc_id}_{n_rev_id}_{n_chunk_idx}" if n_doc_id and n_rev_id and n_chunk_idx is not None else None
+
+                    if n_uid and n_uid not in seen_ids:  # не добавляем уже существующие
+                        if n_uid not in unique_neighbors:
+                            unique_neighbors[n_uid] = neighbor
+
+                # Преобразуем обратно в список
+                unique_neighbors_list = list(unique_neighbors.values())
+                pprint(f"📊 Удалено дублей: {len(all_neighbors) - len(unique_neighbors_list)}")
+
+                # Сортируем по score (убывание)
+                unique_neighbors_list.sort(key=lambda x: x.get('score', 0), reverse=True)
+                pprint(f"📊 Отсортировано {len(unique_neighbors_list)} уникальных соседей по score")
+
+                # Ограничиваем количество для LLM
+                max_neighbors_for_llm = getattr(settings, 'MAX_NEIGHBORS_FOR_LLM', 50)
+                if len(unique_neighbors_list) > max_neighbors_for_llm:
+                    unique_neighbors_list = unique_neighbors_list[:max_neighbors_for_llm]
+                    pprint(f"🧠 Ограничено до {max_neighbors_for_llm} соседей для LLM-фильтрации")
+
+                all_neighbors = unique_neighbors_list
+
+            # ---- 3. LLM-фильтрация соседей (ChunkRAG) ----
+            if all_neighbors and getattr(settings, 'ENABLE_NEIGHBOR_CHUNK_RAG', True):
+                pprint(f"🧠 Запуск LLM-фильтрации для {len(all_neighbors)} соседних чанков...")
+                filtered_neighbors = filter_chunks_with_llm(
+                    all_neighbors,
+                    original_query,
+                    query_lang,
+                    lm_client=lm_client,
+                    max_chunks=None,  # уже ограничено сверху
+                    chunk_preview_length=300,
+                )
+                pprint(f"🧠 LLM отобрала {len(filtered_neighbors)} релевантных соседних чанков")
+            else:
+                filtered_neighbors = all_neighbors
+                if not getattr(settings, 'ENABLE_NEIGHBOR_CHUNK_RAG', True):
+                    pprint("ℹ️ LLM-фильтрация соседей отключена (ENABLE_NEIGHBOR_CHUNK_RAG=False)")
+
+            # ---- 4. Добавляем отфильтрованных соседей ----
+            neighbor_count = 0
+            for neighbor in filtered_neighbors:
+                n_meta = neighbor.get("metadata", {})
+                n_doc_id = n_meta.get("document_id")
+                n_rev_id = n_meta.get("revision_id")
+                n_chunk_idx = n_meta.get("chunk_index")
+                n_uid = f"{n_doc_id}_{n_rev_id}_{n_chunk_idx}" if n_doc_id and n_rev_id and n_chunk_idx is not None else None
+
+                if n_uid and n_uid not in seen_ids:
+                    seen_ids.add(n_uid)
+                    # Ищем соответствующий основной чанк (у которого такой же doc_id, rev_id, близкий chunk_idx)
+                    parent_score = 0.01
+                    for res in combined:
+                        r_meta = res.get("metadata", {})
+                        r_doc_id = r_meta.get("document_id")
+                        r_rev_id = r_meta.get("revision_id")
+                        r_chunk_idx = r_meta.get("chunk_index")
+                        if (r_doc_id == n_doc_id and
+                                r_rev_id == n_rev_id and
+                                abs(r_chunk_idx - n_chunk_idx) <= window):
+                            parent_score = res.get("score", 0.01)
+                            break
+
+                    expanded_results.append({
+                        "text": neighbor["text"],
+                        "score": parent_score * settings.NEIGHBOR_SCORE_MULTIPLIER,
+                        "metadata": neighbor["metadata"],
+                    })
+                    neighbor_count += 1
+
+            pprint(
+                f"🔍 Добавлено {neighbor_count} соседних чанков (из {len(filtered_neighbors)} отфильтрованных), всего {len(expanded_results)} чанков")
             combined = expanded_results
-            pprint(f"🔍 Добавлено {neighbor_count} соседних чанков, всего {len(combined)}")
 
         # ========== ШАГ 10: Ограничение ==========
         combined = combined[:top_k]
