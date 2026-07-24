@@ -99,7 +99,7 @@ class Settings(BaseSettings):
     ENABLE_SPELL_CHECK: bool = False          # Включить исправление опечаток (через LLM или словарь)
 
     # ======================== ГЛОССАРИЙ ========================
-    ENABLE_GLOSSARY_LLM: bool = False       # Использовать LLM для извлечения глоссария при загрузке PDF
+    ENABLE_GLOSSARY_LLM: bool = True       # Использовать LLM для извлечения глоссария при загрузке PDF
 
     # ======================== ПОИСК И ФИЛЬТРАЦИЯ ========================
     ENABLE_QUERY_EXPANSION: bool = False    # Расширять запрос через глоссарий (отключено)
