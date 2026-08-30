@@ -116,9 +116,11 @@ def get_stop_words(lang: str) -> Set[str]:
     else:
         return STOP_WORDS_EN
 
+
 def is_abbreviation(word: str) -> bool:
     """Проверяет, является ли слово аббревиатурой (все буквы заглавные и длина > 1)."""
     return word.isupper() and len(word) > 1
+
 
 def extract_keywords(text: str, lang: Optional[str] = None) -> List[str]:
     if lang is None:
