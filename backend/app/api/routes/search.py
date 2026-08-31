@@ -15,7 +15,6 @@ from qdrant_client.models import (
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from qdrant_client import QdrantClient
-
 from app.clients.lmstudio_sdk_client import get_client
 from app.core.config import settings
 from app.api.deps import get_current_user
@@ -38,7 +37,7 @@ from app.services.fulltext_search import _fix_encoding
 from app.schemas.search import SearchQuery, SearchResponse, SearchResultItem
 
 # ---- Логирование ----
-from app.utils.logging_utils import pprint
+from app.utils.logging_utils import pprint, SearchTrace
 
 router = APIRouter(prefix="/search", tags=["Search"])
 logger = logging.getLogger(__name__)

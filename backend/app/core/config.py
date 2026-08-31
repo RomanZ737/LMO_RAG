@@ -165,4 +165,16 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
+    # ============================================================
+    # SEARCH TRACE
+    # ============================================================
+
+    ENABLE_SEARCH_TRACE: bool = True
+
+    # Количество результатов каждого этапа, сохраняемых в trace.
+    SEARCH_TRACE_TOP_N: int = 10
+
+    # Каталог для файлов SearchTrace.
+    SEARCH_TRACE_DIR: str = "logs/search"
+
 settings = Settings()
