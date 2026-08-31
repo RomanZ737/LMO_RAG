@@ -4,6 +4,8 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+
+from app.core.config import settings
 from app.db.models import DocumentRevision, Document
 from app.core.lang_utils import detect_language, extract_keywords, translate_query
 

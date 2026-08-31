@@ -6,8 +6,13 @@ Search routes.
 
 import logging
 from fastapi import APIRouter, Depends, HTTPException
-from qdrant_client.grpc import FieldCondition, Filter
-from qdrant_client.http.models import MatchAny, MatchValue
+from qdrant_client.models import (
+    FieldCondition,
+    Filter,
+    MatchAny,
+    MatchValue,
+)
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from qdrant_client import QdrantClient
 

@@ -40,7 +40,17 @@ def extract_keywords_and_phrases_llm(query: str, lm_client) -> Dict[str, List[st
             context_length=settings.KEYWORD_EXTRACTION_CONTEXT_LENGTH,
             reload_if_context_mismatch=False,
         )
-        data = json.loads(response.strip())
+        response = response.strip()
+
+        if response.startswith("```json"):
+            response = response[7:]
+
+        if response.endswith("```"):
+            response = response[:-3]
+
+        response = response.strip()
+
+        data = json.loads(response)
         result = {
             "ru_keywords": data.get("ru_keywords", []),
             "en_keywords": data.get("en_keywords", []),

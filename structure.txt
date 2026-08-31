@@ -1,0 +1,3007 @@
+﻿LMO_RAG\
+├── .idea\
+│   ├── inspectionProfiles\
+│   │   ├── profiles_settings.xml
+│   │   └── Project_Default.xml
+│   ├── .gitignore
+│   ├── LMO_RAG.iml
+│   ├── misc.xml
+│   ├── modules.xml
+│   ├── vcs.xml
+│   └── workspace.xml
+├── backend\
+│   ├── app\
+│   │   ├── api\
+│   │   │   ├── routes\
+│   │   │   │   ├── aggregate.py
+│   │   │   │   ├── documents.py
+│   │   │   │   ├── health.py
+│   │   │   │   ├── pdf.py
+│   │   │   │   ├── search.py
+│   │   │   │   ├── workspaces.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── deps.py
+│   │   │   ├── router.py
+│   │   │   └── __init__.py
+│   │   ├── clients\
+│   │   │   ├── lmstudio.py
+│   │   │   ├── lmstudio_client.py
+│   │   │   ├── lmstudio_sdk_client.py
+│   │   │   ├── postgres.py
+│   │   │   ├── qdrant.py
+│   │   │   ├── redis.py
+│   │   │   └── __init__.py
+│   │   ├── core\
+│   │   │   ├── config.py
+│   │   │   ├── logging.py
+│   │   │   └── __init__.py
+│   │   ├── db\
+│   │   │   ├── enums\
+│   │   │   │   ├── document_type.py
+│   │   │   │   ├── processing_status.py
+│   │   │   │   ├── workspace_role.py
+│   │   │   │   ├── workspace_type.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── models\
+│   │   │   │   ├── base_model.py
+│   │   │   │   ├── chunk.py
+│   │   │   │   ├── document.py
+│   │   │   │   ├── document_revision.py
+│   │   │   │   ├── user.py
+│   │   │   │   ├── workspace.py
+│   │   │   │   ├── workspace_member.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── base.py
+│   │   │   ├── session.py
+│   │   │   └── __init__.py
+│   │   ├── models\
+│   │   │   ├── .locks\
+│   │   │   │   └── models--BAAI--bge-m3\
+│   │   │   ├── models--BAAI--bge-m3\
+│   │   │   │   ├── .no_exist\
+│   │   │   │   │   └── 5617a9f61b028005a4858fdac845db406aefb181\
+│   │   │   │   │       ├── adapter_config.json
+│   │   │   │   │       ├── added_tokens.json
+│   │   │   │   │       ├── chat_template.jinja
+│   │   │   │   │       ├── model.safetensors
+│   │   │   │   │       ├── model.safetensors.index.json
+│   │   │   │   │       ├── preprocessor_config.json
+│   │   │   │   │       ├── processor_config.json
+│   │   │   │   │       └── video_preprocessor_config.json
+│   │   │   │   ├── blobs\
+│   │   │   │   │   ├── 0140ba1eac83a3c9b857d64baba91969d988624b
+│   │   │   │   │   ├── 1fba91c78a6c8e17227058ab6d4d3acb5d8630a9
+│   │   │   │   │   ├── 21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08
+│   │   │   │   │   ├── 952a9b81c0bfd99800fabf352f69c7ccd46c5e43
+│   │   │   │   │   ├── 993b2248881724788dcab8c644a91dfd63584b6e5604ff2037cb5541e1e38e7e
+│   │   │   │   │   ├── 9bd85925f325e25246d94c4918dc02ab98f2a1b7
+│   │   │   │   │   ├── b1879d702821e753ffe4245048eee415d54a9385
+│   │   │   │   │   ├── b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38
+│   │   │   │   │   ├── cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865
+│   │   │   │   │   ├── dc69ac559dcba2694012009aaa108c614541789a
+│   │   │   │   │   ├── e5a320176edd6ee1cfb256e68ee5ac0004de9447
+│   │   │   │   │   └── e6eda1c72da8f9dc30fdd9b69c73d35af3b7a7ad
+│   │   │   │   ├── refs\
+│   │   │   │   │   ├── refs\
+│   │   │   │   │   │   └── pr\
+│   │   │   │   │   │       └── 130
+│   │   │   │   │   └── main
+│   │   │   │   └── snapshots\
+│   │   │   │       ├── 5617a9f61b028005a4858fdac845db406aefb181\
+│   │   │   │       │   ├── 1_Pooling\
+│   │   │   │       │   │   └── config.json
+│   │   │   │       │   ├── config.json
+│   │   │   │       │   ├── config_sentence_transformers.json
+│   │   │   │       │   ├── modules.json
+│   │   │   │       │   ├── pytorch_model.bin
+│   │   │   │       │   ├── README.md
+│   │   │   │       │   ├── sentencepiece.bpe.model
+│   │   │   │       │   ├── sentence_bert_config.json
+│   │   │   │       │   ├── special_tokens_map.json
+│   │   │   │       │   ├── tokenizer.json
+│   │   │   │       │   └── tokenizer_config.json
+│   │   │   │       └── 9a0624b896d81da7492a910ffa53731274b6cf3d\
+│   │   │   │           └── model.safetensors
+│   │   │   └── CACHEDIR.TAG
+│   │   ├── repositories\
+│   │   │   └── __init__.py
+│   │   ├── services\
+│   │   │   ├── chunking\
+│   │   │   │   ├── chunking_service.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── embeddings\
+│   │   │   │   ├── bge_m3_service.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── indexing\
+│   │   │   │   ├── qdrant_indexing.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── llm\
+│   │   │   │   ├── aggregation.py
+│   │   │   │   ├── metadata_enrichment.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── storage\
+│   │   │   │   ├── local_storage.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── chunk_storage.py
+│   │   │   ├── document.py
+│   │   │   ├── fulltext_search.py
+│   │   │   ├── glossary_extractor.py
+│   │   │   ├── query_preprocessor.py
+│   │   │   ├── reindex.py
+│   │   │   └── __init__.py
+│   │   ├── main.py
+│   │   └── __init__.py
+│   ├── migrations\
+│   │   ├── versions\
+│   │   │   ├── 0af45529ad5c_add_glossary_to_document_revision.py
+│   │   │   ├── 2c92f45772b9_add_chunks_table_for_full_text_search.py
+│   │   │   ├── 451d667365ee_add_chunks_table_for_full_text_search.py
+│   │   │   ├── 53f0bddec2ef_add_processing_status_to_document_.py
+│   │   │   ├── d1ec18040fbd_add_documents.py
+│   │   │   └── d282b4d1ee9f_init_schema.py
+│   │   ├── env.py
+│   │   ├── README
+│   │   └── script.py.mako
+│   ├── models\
+│   ├── tests\
+│   │   └── __init__.py
+│   └── alembic.ini
+├── django_ui\
+│   ├── config\
+│   │   ├── asgi.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   ├── wsgi.py
+│   │   └── __init__.py
+│   ├── core\
+│   │   ├── migrations\
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── core\
+│   │   │       ├── base.html
+│   │   │       ├── footer.html
+│   │   │       └── nav_bar.html
+│   │   ├── templatetags\
+│   │   │   ├── markdown_extras.py
+│   │   │   └── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── doc_check\
+│   │   ├── migrations\
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── doc_check\
+│   │   │       └── doc_check.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── doc_compare\
+│   │   ├── migrations\
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── doc_compare\
+│   │   │       └── doc_compare.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── doc_spaces\
+│   │   ├── migrations\
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── doc_spaces\
+│   │   │       ├── doc_spaces_create.html
+│   │   │       ├── doc_spaces_list.html
+│   │   │       └── doc_space_form.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── services.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── search\
+│   │   ├── migrations\
+│   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_searchhistory_formatted_results_and_more.py
+│   │   │   ├── 0003_searchhistory_aggregated_response.py
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── search\
+│   │   │       ├── history.html
+│   │   │       └── search.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── services.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   ├── static\
+│   │   ├── css\
+│   │   │   ├── bootstrap-grid.css
+│   │   │   ├── bootstrap-grid.css.map
+│   │   │   ├── bootstrap-grid.min.css
+│   │   │   ├── bootstrap-grid.min.css.map
+│   │   │   ├── bootstrap-grid.rtl.css
+│   │   │   ├── bootstrap-grid.rtl.css.map
+│   │   │   ├── bootstrap-grid.rtl.min.css
+│   │   │   ├── bootstrap-grid.rtl.min.css.map
+│   │   │   ├── bootstrap-reboot.css
+│   │   │   ├── bootstrap-reboot.css.map
+│   │   │   ├── bootstrap-reboot.min.css
+│   │   │   ├── bootstrap-reboot.min.css.map
+│   │   │   ├── bootstrap-reboot.rtl.css
+│   │   │   ├── bootstrap-reboot.rtl.css.map
+│   │   │   ├── bootstrap-reboot.rtl.min.css
+│   │   │   ├── bootstrap-reboot.rtl.min.css.map
+│   │   │   ├── bootstrap-utilities.css
+│   │   │   ├── bootstrap-utilities.css.map
+│   │   │   ├── bootstrap-utilities.min.css
+│   │   │   ├── bootstrap-utilities.min.css.map
+│   │   │   ├── bootstrap-utilities.rtl.css
+│   │   │   ├── bootstrap-utilities.rtl.css.map
+│   │   │   ├── bootstrap-utilities.rtl.min.css
+│   │   │   ├── bootstrap-utilities.rtl.min.css.map
+│   │   │   ├── bootstrap.css
+│   │   │   ├── bootstrap.css.map
+│   │   │   ├── bootstrap.min.css
+│   │   │   ├── bootstrap.min.css.map
+│   │   │   ├── bootstrap.rtl.css
+│   │   │   ├── bootstrap.rtl.css.map
+│   │   │   ├── bootstrap.rtl.min.css
+│   │   │   └── bootstrap.rtl.min.css.map
+│   │   ├── icons\
+│   │   │   ├── fonts\
+│   │   │   │   ├── bootstrap-icons.woff
+│   │   │   │   └── bootstrap-icons.woff2
+│   │   │   ├── 0-circle-fill.svg
+│   │   │   ├── 0-circle.svg
+│   │   │   ├── 0-square-fill.svg
+│   │   │   ├── 0-square.svg
+│   │   │   ├── 1-circle-fill.svg
+│   │   │   ├── 1-circle.svg
+│   │   │   ├── 1-square-fill.svg
+│   │   │   ├── 1-square.svg
+│   │   │   ├── 123.svg
+│   │   │   ├── 2-circle-fill.svg
+│   │   │   ├── 2-circle.svg
+│   │   │   ├── 2-square-fill.svg
+│   │   │   ├── 2-square.svg
+│   │   │   ├── 3-circle-fill.svg
+│   │   │   ├── 3-circle.svg
+│   │   │   ├── 3-square-fill.svg
+│   │   │   ├── 3-square.svg
+│   │   │   ├── 4-circle-fill.svg
+│   │   │   ├── 4-circle.svg
+│   │   │   ├── 4-square-fill.svg
+│   │   │   ├── 4-square.svg
+│   │   │   ├── 5-circle-fill.svg
+│   │   │   ├── 5-circle.svg
+│   │   │   ├── 5-square-fill.svg
+│   │   │   ├── 5-square.svg
+│   │   │   ├── 6-circle-fill.svg
+│   │   │   ├── 6-circle.svg
+│   │   │   ├── 6-square-fill.svg
+│   │   │   ├── 6-square.svg
+│   │   │   ├── 7-circle-fill.svg
+│   │   │   ├── 7-circle.svg
+│   │   │   ├── 7-square-fill.svg
+│   │   │   ├── 7-square.svg
+│   │   │   ├── 8-circle-fill.svg
+│   │   │   ├── 8-circle.svg
+│   │   │   ├── 8-square-fill.svg
+│   │   │   ├── 8-square.svg
+│   │   │   ├── 9-circle-fill.svg
+│   │   │   ├── 9-circle.svg
+│   │   │   ├── 9-square-fill.svg
+│   │   │   ├── 9-square.svg
+│   │   │   ├── activity.svg
+│   │   │   ├── airplane-engines-fill.svg
+│   │   │   ├── airplane-engines.svg
+│   │   │   ├── airplane-fill.svg
+│   │   │   ├── airplane.svg
+│   │   │   ├── alarm-fill.svg
+│   │   │   ├── alarm.svg
+│   │   │   ├── alexa.svg
+│   │   │   ├── align-bottom.svg
+│   │   │   ├── align-center.svg
+│   │   │   ├── align-end.svg
+│   │   │   ├── align-middle.svg
+│   │   │   ├── align-start.svg
+│   │   │   ├── align-top.svg
+│   │   │   ├── alipay.svg
+│   │   │   ├── alphabet-uppercase.svg
+│   │   │   ├── alphabet.svg
+│   │   │   ├── alt.svg
+│   │   │   ├── amazon.svg
+│   │   │   ├── amd.svg
+│   │   │   ├── android.svg
+│   │   │   ├── android2.svg
+│   │   │   ├── anthropic.svg
+│   │   │   ├── app-indicator.svg
+│   │   │   ├── app.svg
+│   │   │   ├── apple-music.svg
+│   │   │   ├── apple.svg
+│   │   │   ├── archive-fill.svg
+│   │   │   ├── archive.svg
+│   │   │   ├── arrow-90deg-down.svg
+│   │   │   ├── arrow-90deg-left.svg
+│   │   │   ├── arrow-90deg-right.svg
+│   │   │   ├── arrow-90deg-up.svg
+│   │   │   ├── arrow-bar-down.svg
+│   │   │   ├── arrow-bar-left.svg
+│   │   │   ├── arrow-bar-right.svg
+│   │   │   ├── arrow-bar-up.svg
+│   │   │   ├── arrow-clockwise.svg
+│   │   │   ├── arrow-counterclockwise.svg
+│   │   │   ├── arrow-down-circle-fill.svg
+│   │   │   ├── arrow-down-circle.svg
+│   │   │   ├── arrow-down-left-circle-fill.svg
+│   │   │   ├── arrow-down-left-circle.svg
+│   │   │   ├── arrow-down-left-square-fill.svg
+│   │   │   ├── arrow-down-left-square.svg
+│   │   │   ├── arrow-down-left.svg
+│   │   │   ├── arrow-down-right-circle-fill.svg
+│   │   │   ├── arrow-down-right-circle.svg
+│   │   │   ├── arrow-down-right-square-fill.svg
+│   │   │   ├── arrow-down-right-square.svg
+│   │   │   ├── arrow-down-right.svg
+│   │   │   ├── arrow-down-short.svg
+│   │   │   ├── arrow-down-square-fill.svg
+│   │   │   ├── arrow-down-square.svg
+│   │   │   ├── arrow-down-up.svg
+│   │   │   ├── arrow-down.svg
+│   │   │   ├── arrow-left-circle-fill.svg
+│   │   │   ├── arrow-left-circle.svg
+│   │   │   ├── arrow-left-right.svg
+│   │   │   ├── arrow-left-short.svg
+│   │   │   ├── arrow-left-square-fill.svg
+│   │   │   ├── arrow-left-square.svg
+│   │   │   ├── arrow-left.svg
+│   │   │   ├── arrow-repeat.svg
+│   │   │   ├── arrow-return-left.svg
+│   │   │   ├── arrow-return-right.svg
+│   │   │   ├── arrow-right-circle-fill.svg
+│   │   │   ├── arrow-right-circle.svg
+│   │   │   ├── arrow-right-short.svg
+│   │   │   ├── arrow-right-square-fill.svg
+│   │   │   ├── arrow-right-square.svg
+│   │   │   ├── arrow-right.svg
+│   │   │   ├── arrow-through-heart-fill.svg
+│   │   │   ├── arrow-through-heart.svg
+│   │   │   ├── arrow-up-circle-fill.svg
+│   │   │   ├── arrow-up-circle.svg
+│   │   │   ├── arrow-up-left-circle-fill.svg
+│   │   │   ├── arrow-up-left-circle.svg
+│   │   │   ├── arrow-up-left-square-fill.svg
+│   │   │   ├── arrow-up-left-square.svg
+│   │   │   ├── arrow-up-left.svg
+│   │   │   ├── arrow-up-right-circle-fill.svg
+│   │   │   ├── arrow-up-right-circle.svg
+│   │   │   ├── arrow-up-right-square-fill.svg
+│   │   │   ├── arrow-up-right-square.svg
+│   │   │   ├── arrow-up-right.svg
+│   │   │   ├── arrow-up-short.svg
+│   │   │   ├── arrow-up-square-fill.svg
+│   │   │   ├── arrow-up-square.svg
+│   │   │   ├── arrow-up.svg
+│   │   │   ├── arrows-angle-contract.svg
+│   │   │   ├── arrows-angle-expand.svg
+│   │   │   ├── arrows-collapse-vertical.svg
+│   │   │   ├── arrows-collapse.svg
+│   │   │   ├── arrows-expand-vertical.svg
+│   │   │   ├── arrows-expand.svg
+│   │   │   ├── arrows-fullscreen.svg
+│   │   │   ├── arrows-move.svg
+│   │   │   ├── arrows-vertical.svg
+│   │   │   ├── arrows.svg
+│   │   │   ├── aspect-ratio-fill.svg
+│   │   │   ├── aspect-ratio.svg
+│   │   │   ├── asterisk.svg
+│   │   │   ├── at.svg
+│   │   │   ├── award-fill.svg
+│   │   │   ├── award.svg
+│   │   │   ├── back.svg
+│   │   │   ├── backpack-fill.svg
+│   │   │   ├── backpack.svg
+│   │   │   ├── backpack2-fill.svg
+│   │   │   ├── backpack2.svg
+│   │   │   ├── backpack3-fill.svg
+│   │   │   ├── backpack3.svg
+│   │   │   ├── backpack4-fill.svg
+│   │   │   ├── backpack4.svg
+│   │   │   ├── backspace-fill.svg
+│   │   │   ├── backspace-reverse-fill.svg
+│   │   │   ├── backspace-reverse.svg
+│   │   │   ├── backspace.svg
+│   │   │   ├── badge-3d-fill.svg
+│   │   │   ├── badge-3d.svg
+│   │   │   ├── badge-4k-fill.svg
+│   │   │   ├── badge-4k.svg
+│   │   │   ├── badge-8k-fill.svg
+│   │   │   ├── badge-8k.svg
+│   │   │   ├── badge-ad-fill.svg
+│   │   │   ├── badge-ad.svg
+│   │   │   ├── badge-ar-fill.svg
+│   │   │   ├── badge-ar.svg
+│   │   │   ├── badge-cc-fill.svg
+│   │   │   ├── badge-cc.svg
+│   │   │   ├── badge-hd-fill.svg
+│   │   │   ├── badge-hd.svg
+│   │   │   ├── badge-sd-fill.svg
+│   │   │   ├── badge-sd.svg
+│   │   │   ├── badge-tm-fill.svg
+│   │   │   ├── badge-tm.svg
+│   │   │   ├── badge-vo-fill.svg
+│   │   │   ├── badge-vo.svg
+│   │   │   ├── badge-vr-fill.svg
+│   │   │   ├── badge-vr.svg
+│   │   │   ├── badge-wc-fill.svg
+│   │   │   ├── badge-wc.svg
+│   │   │   ├── bag-check-fill.svg
+│   │   │   ├── bag-check.svg
+│   │   │   ├── bag-dash-fill.svg
+│   │   │   ├── bag-dash.svg
+│   │   │   ├── bag-fill.svg
+│   │   │   ├── bag-heart-fill.svg
+│   │   │   ├── bag-heart.svg
+│   │   │   ├── bag-plus-fill.svg
+│   │   │   ├── bag-plus.svg
+│   │   │   ├── bag-x-fill.svg
+│   │   │   ├── bag-x.svg
+│   │   │   ├── bag.svg
+│   │   │   ├── balloon-fill.svg
+│   │   │   ├── balloon-heart-fill.svg
+│   │   │   ├── balloon-heart.svg
+│   │   │   ├── balloon.svg
+│   │   │   ├── ban-fill.svg
+│   │   │   ├── ban.svg
+│   │   │   ├── bandaid-fill.svg
+│   │   │   ├── bandaid.svg
+│   │   │   ├── bank.svg
+│   │   │   ├── bank2.svg
+│   │   │   ├── bar-chart-fill.svg
+│   │   │   ├── bar-chart-line-fill.svg
+│   │   │   ├── bar-chart-line.svg
+│   │   │   ├── bar-chart-steps.svg
+│   │   │   ├── bar-chart.svg
+│   │   │   ├── basket-fill.svg
+│   │   │   ├── basket.svg
+│   │   │   ├── basket2-fill.svg
+│   │   │   ├── basket2.svg
+│   │   │   ├── basket3-fill.svg
+│   │   │   ├── basket3.svg
+│   │   │   ├── battery-charging.svg
+│   │   │   ├── battery-full.svg
+│   │   │   ├── battery-half.svg
+│   │   │   ├── battery-low.svg
+│   │   │   ├── battery.svg
+│   │   │   ├── beaker-fill.svg
+│   │   │   ├── beaker.svg
+│   │   │   ├── behance.svg
+│   │   │   ├── bell-fill.svg
+│   │   │   ├── bell-slash-fill.svg
+│   │   │   ├── bell-slash.svg
+│   │   │   ├── bell.svg
+│   │   │   ├── bezier.svg
+│   │   │   ├── bezier2.svg
+│   │   │   ├── bicycle.svg
+│   │   │   ├── bing.svg
+│   │   │   ├── binoculars-fill.svg
+│   │   │   ├── binoculars.svg
+│   │   │   ├── blockquote-left.svg
+│   │   │   ├── blockquote-right.svg
+│   │   │   ├── bluesky.svg
+│   │   │   ├── bluetooth.svg
+│   │   │   ├── body-text.svg
+│   │   │   ├── book-fill.svg
+│   │   │   ├── book-half.svg
+│   │   │   ├── book.svg
+│   │   │   ├── bookmark-check-fill.svg
+│   │   │   ├── bookmark-check.svg
+│   │   │   ├── bookmark-dash-fill.svg
+│   │   │   ├── bookmark-dash.svg
+│   │   │   ├── bookmark-fill.svg
+│   │   │   ├── bookmark-heart-fill.svg
+│   │   │   ├── bookmark-heart.svg
+│   │   │   ├── bookmark-plus-fill.svg
+│   │   │   ├── bookmark-plus.svg
+│   │   │   ├── bookmark-star-fill.svg
+│   │   │   ├── bookmark-star.svg
+│   │   │   ├── bookmark-x-fill.svg
+│   │   │   ├── bookmark-x.svg
+│   │   │   ├── bookmark.svg
+│   │   │   ├── bookmarks-fill.svg
+│   │   │   ├── bookmarks.svg
+│   │   │   ├── bookshelf.svg
+│   │   │   ├── boombox-fill.svg
+│   │   │   ├── boombox.svg
+│   │   │   ├── bootstrap-fill.svg
+│   │   │   ├── bootstrap-icons.css
+│   │   │   ├── bootstrap-icons.json
+│   │   │   ├── bootstrap-icons.min.css
+│   │   │   ├── bootstrap-icons.scss
+│   │   │   ├── bootstrap-icons.svg
+│   │   │   ├── bootstrap-reboot.svg
+│   │   │   ├── bootstrap.svg
+│   │   │   ├── border-all.svg
+│   │   │   ├── border-bottom.svg
+│   │   │   ├── border-center.svg
+│   │   │   ├── border-inner.svg
+│   │   │   ├── border-left.svg
+│   │   │   ├── border-middle.svg
+│   │   │   ├── border-outer.svg
+│   │   │   ├── border-right.svg
+│   │   │   ├── border-style.svg
+│   │   │   ├── border-top.svg
+│   │   │   ├── border-width.svg
+│   │   │   ├── border.svg
+│   │   │   ├── bounding-box-circles.svg
+│   │   │   ├── bounding-box.svg
+│   │   │   ├── box-arrow-down-left.svg
+│   │   │   ├── box-arrow-down-right.svg
+│   │   │   ├── box-arrow-down.svg
+│   │   │   ├── box-arrow-in-down-left.svg
+│   │   │   ├── box-arrow-in-down-right.svg
+│   │   │   ├── box-arrow-in-down.svg
+│   │   │   ├── box-arrow-in-left.svg
+│   │   │   ├── box-arrow-in-right.svg
+│   │   │   ├── box-arrow-in-up-left.svg
+│   │   │   ├── box-arrow-in-up-right.svg
+│   │   │   ├── box-arrow-in-up.svg
+│   │   │   ├── box-arrow-left.svg
+│   │   │   ├── box-arrow-right.svg
+│   │   │   ├── box-arrow-up-left.svg
+│   │   │   ├── box-arrow-up-right.svg
+│   │   │   ├── box-arrow-up.svg
+│   │   │   ├── box-fill.svg
+│   │   │   ├── box-seam-fill.svg
+│   │   │   ├── box-seam.svg
+│   │   │   ├── box.svg
+│   │   │   ├── box2-fill.svg
+│   │   │   ├── box2-heart-fill.svg
+│   │   │   ├── box2-heart.svg
+│   │   │   ├── box2.svg
+│   │   │   ├── boxes.svg
+│   │   │   ├── braces-asterisk.svg
+│   │   │   ├── braces.svg
+│   │   │   ├── bricks.svg
+│   │   │   ├── briefcase-fill.svg
+│   │   │   ├── briefcase.svg
+│   │   │   ├── brightness-alt-high-fill.svg
+│   │   │   ├── brightness-alt-high.svg
+│   │   │   ├── brightness-alt-low-fill.svg
+│   │   │   ├── brightness-alt-low.svg
+│   │   │   ├── brightness-high-fill.svg
+│   │   │   ├── brightness-high.svg
+│   │   │   ├── brightness-low-fill.svg
+│   │   │   ├── brightness-low.svg
+│   │   │   ├── brilliance.svg
+│   │   │   ├── broadcast-pin.svg
+│   │   │   ├── broadcast.svg
+│   │   │   ├── browser-chrome.svg
+│   │   │   ├── browser-edge.svg
+│   │   │   ├── browser-firefox.svg
+│   │   │   ├── browser-safari.svg
+│   │   │   ├── brush-fill.svg
+│   │   │   ├── brush.svg
+│   │   │   ├── bucket-fill.svg
+│   │   │   ├── bucket.svg
+│   │   │   ├── bug-fill.svg
+│   │   │   ├── bug.svg
+│   │   │   ├── building-add.svg
+│   │   │   ├── building-check.svg
+│   │   │   ├── building-dash.svg
+│   │   │   ├── building-down.svg
+│   │   │   ├── building-exclamation.svg
+│   │   │   ├── building-fill-add.svg
+│   │   │   ├── building-fill-check.svg
+│   │   │   ├── building-fill-dash.svg
+│   │   │   ├── building-fill-down.svg
+│   │   │   ├── building-fill-exclamation.svg
+│   │   │   ├── building-fill-gear.svg
+│   │   │   ├── building-fill-lock.svg
+│   │   │   ├── building-fill-slash.svg
+│   │   │   ├── building-fill-up.svg
+│   │   │   ├── building-fill-x.svg
+│   │   │   ├── building-fill.svg
+│   │   │   ├── building-gear.svg
+│   │   │   ├── building-lock.svg
+│   │   │   ├── building-slash.svg
+│   │   │   ├── building-up.svg
+│   │   │   ├── building-x.svg
+│   │   │   ├── building.svg
+│   │   │   ├── buildings-fill.svg
+│   │   │   ├── buildings.svg
+│   │   │   ├── bullseye.svg
+│   │   │   ├── bus-front-fill.svg
+│   │   │   ├── bus-front.svg
+│   │   │   ├── c-circle-fill.svg
+│   │   │   ├── c-circle.svg
+│   │   │   ├── c-square-fill.svg
+│   │   │   ├── c-square.svg
+│   │   │   ├── cake-fill.svg
+│   │   │   ├── cake.svg
+│   │   │   ├── cake2-fill.svg
+│   │   │   ├── cake2.svg
+│   │   │   ├── calculator-fill.svg
+│   │   │   ├── calculator.svg
+│   │   │   ├── calendar-check-fill.svg
+│   │   │   ├── calendar-check.svg
+│   │   │   ├── calendar-date-fill.svg
+│   │   │   ├── calendar-date.svg
+│   │   │   ├── calendar-day-fill.svg
+│   │   │   ├── calendar-day.svg
+│   │   │   ├── calendar-event-fill.svg
+│   │   │   ├── calendar-event.svg
+│   │   │   ├── calendar-fill.svg
+│   │   │   ├── calendar-heart-fill.svg
+│   │   │   ├── calendar-heart.svg
+│   │   │   ├── calendar-minus-fill.svg
+│   │   │   ├── calendar-minus.svg
+│   │   │   ├── calendar-month-fill.svg
+│   │   │   ├── calendar-month.svg
+│   │   │   ├── calendar-plus-fill.svg
+│   │   │   ├── calendar-plus.svg
+│   │   │   ├── calendar-range-fill.svg
+│   │   │   ├── calendar-range.svg
+│   │   │   ├── calendar-week-fill.svg
+│   │   │   ├── calendar-week.svg
+│   │   │   ├── calendar-x-fill.svg
+│   │   │   ├── calendar-x.svg
+│   │   │   ├── calendar.svg
+│   │   │   ├── calendar2-check-fill.svg
+│   │   │   ├── calendar2-check.svg
+│   │   │   ├── calendar2-date-fill.svg
+│   │   │   ├── calendar2-date.svg
+│   │   │   ├── calendar2-day-fill.svg
+│   │   │   ├── calendar2-day.svg
+│   │   │   ├── calendar2-event-fill.svg
+│   │   │   ├── calendar2-event.svg
+│   │   │   ├── calendar2-fill.svg
+│   │   │   ├── calendar2-heart-fill.svg
+│   │   │   ├── calendar2-heart.svg
+│   │   │   ├── calendar2-minus-fill.svg
+│   │   │   ├── calendar2-minus.svg
+│   │   │   ├── calendar2-month-fill.svg
+│   │   │   ├── calendar2-month.svg
+│   │   │   ├── calendar2-plus-fill.svg
+│   │   │   ├── calendar2-plus.svg
+│   │   │   ├── calendar2-range-fill.svg
+│   │   │   ├── calendar2-range.svg
+│   │   │   ├── calendar2-week-fill.svg
+│   │   │   ├── calendar2-week.svg
+│   │   │   ├── calendar2-x-fill.svg
+│   │   │   ├── calendar2-x.svg
+│   │   │   ├── calendar2.svg
+│   │   │   ├── calendar3-event-fill.svg
+│   │   │   ├── calendar3-event.svg
+│   │   │   ├── calendar3-fill.svg
+│   │   │   ├── calendar3-range-fill.svg
+│   │   │   ├── calendar3-range.svg
+│   │   │   ├── calendar3-week-fill.svg
+│   │   │   ├── calendar3-week.svg
+│   │   │   ├── calendar3.svg
+│   │   │   ├── calendar4-event.svg
+│   │   │   ├── calendar4-range.svg
+│   │   │   ├── calendar4-week.svg
+│   │   │   ├── calendar4.svg
+│   │   │   ├── camera-fill.svg
+│   │   │   ├── camera-reels-fill.svg
+│   │   │   ├── camera-reels.svg
+│   │   │   ├── camera-video-fill.svg
+│   │   │   ├── camera-video-off-fill.svg
+│   │   │   ├── camera-video-off.svg
+│   │   │   ├── camera-video.svg
+│   │   │   ├── camera.svg
+│   │   │   ├── camera2.svg
+│   │   │   ├── capslock-fill.svg
+│   │   │   ├── capslock.svg
+│   │   │   ├── capsule-pill.svg
+│   │   │   ├── capsule.svg
+│   │   │   ├── car-front-fill.svg
+│   │   │   ├── car-front.svg
+│   │   │   ├── card-checklist.svg
+│   │   │   ├── card-heading.svg
+│   │   │   ├── card-image.svg
+│   │   │   ├── card-list.svg
+│   │   │   ├── card-text.svg
+│   │   │   ├── caret-down-fill.svg
+│   │   │   ├── caret-down-square-fill.svg
+│   │   │   ├── caret-down-square.svg
+│   │   │   ├── caret-down.svg
+│   │   │   ├── caret-left-fill.svg
+│   │   │   ├── caret-left-square-fill.svg
+│   │   │   ├── caret-left-square.svg
+│   │   │   ├── caret-left.svg
+│   │   │   ├── caret-right-fill.svg
+│   │   │   ├── caret-right-square-fill.svg
+│   │   │   ├── caret-right-square.svg
+│   │   │   ├── caret-right.svg
+│   │   │   ├── caret-up-fill.svg
+│   │   │   ├── caret-up-square-fill.svg
+│   │   │   ├── caret-up-square.svg
+│   │   │   ├── caret-up.svg
+│   │   │   ├── cart-check-fill.svg
+│   │   │   ├── cart-check.svg
+│   │   │   ├── cart-dash-fill.svg
+│   │   │   ├── cart-dash.svg
+│   │   │   ├── cart-fill.svg
+│   │   │   ├── cart-plus-fill.svg
+│   │   │   ├── cart-plus.svg
+│   │   │   ├── cart-x-fill.svg
+│   │   │   ├── cart-x.svg
+│   │   │   ├── cart.svg
+│   │   │   ├── cart2.svg
+│   │   │   ├── cart3.svg
+│   │   │   ├── cart4.svg
+│   │   │   ├── cash-coin.svg
+│   │   │   ├── cash-stack.svg
+│   │   │   ├── cash.svg
+│   │   │   ├── cassette-fill.svg
+│   │   │   ├── cassette.svg
+│   │   │   ├── cast.svg
+│   │   │   ├── cc-circle-fill.svg
+│   │   │   ├── cc-circle.svg
+│   │   │   ├── cc-square-fill.svg
+│   │   │   ├── cc-square.svg
+│   │   │   ├── chat-dots-fill.svg
+│   │   │   ├── chat-dots.svg
+│   │   │   ├── chat-fill.svg
+│   │   │   ├── chat-heart-fill.svg
+│   │   │   ├── chat-heart.svg
+│   │   │   ├── chat-left-dots-fill.svg
+│   │   │   ├── chat-left-dots.svg
+│   │   │   ├── chat-left-fill.svg
+│   │   │   ├── chat-left-heart-fill.svg
+│   │   │   ├── chat-left-heart.svg
+│   │   │   ├── chat-left-quote-fill.svg
+│   │   │   ├── chat-left-quote.svg
+│   │   │   ├── chat-left-text-fill.svg
+│   │   │   ├── chat-left-text.svg
+│   │   │   ├── chat-left.svg
+│   │   │   ├── chat-quote-fill.svg
+│   │   │   ├── chat-quote.svg
+│   │   │   ├── chat-right-dots-fill.svg
+│   │   │   ├── chat-right-dots.svg
+│   │   │   ├── chat-right-fill.svg
+│   │   │   ├── chat-right-heart-fill.svg
+│   │   │   ├── chat-right-heart.svg
+│   │   │   ├── chat-right-quote-fill.svg
+│   │   │   ├── chat-right-quote.svg
+│   │   │   ├── chat-right-text-fill.svg
+│   │   │   ├── chat-right-text.svg
+│   │   │   ├── chat-right.svg
+│   │   │   ├── chat-square-dots-fill.svg
+│   │   │   ├── chat-square-dots.svg
+│   │   │   ├── chat-square-fill.svg
+│   │   │   ├── chat-square-heart-fill.svg
+│   │   │   ├── chat-square-heart.svg
+│   │   │   ├── chat-square-quote-fill.svg
+│   │   │   ├── chat-square-quote.svg
+│   │   │   ├── chat-square-text-fill.svg
+│   │   │   ├── chat-square-text.svg
+│   │   │   ├── chat-square.svg
+│   │   │   ├── chat-text-fill.svg
+│   │   │   ├── chat-text.svg
+│   │   │   ├── chat.svg
+│   │   │   ├── check-all.svg
+│   │   │   ├── check-circle-fill.svg
+│   │   │   ├── check-circle.svg
+│   │   │   ├── check-lg.svg
+│   │   │   ├── check-square-fill.svg
+│   │   │   ├── check-square.svg
+│   │   │   ├── check.svg
+│   │   │   ├── check2-all.svg
+│   │   │   ├── check2-circle.svg
+│   │   │   ├── check2-square.svg
+│   │   │   ├── check2.svg
+│   │   │   ├── chevron-bar-contract.svg
+│   │   │   ├── chevron-bar-down.svg
+│   │   │   ├── chevron-bar-expand.svg
+│   │   │   ├── chevron-bar-left.svg
+│   │   │   ├── chevron-bar-right.svg
+│   │   │   ├── chevron-bar-up.svg
+│   │   │   ├── chevron-compact-down.svg
+│   │   │   ├── chevron-compact-left.svg
+│   │   │   ├── chevron-compact-right.svg
+│   │   │   ├── chevron-compact-up.svg
+│   │   │   ├── chevron-contract.svg
+│   │   │   ├── chevron-double-down.svg
+│   │   │   ├── chevron-double-left.svg
+│   │   │   ├── chevron-double-right.svg
+│   │   │   ├── chevron-double-up.svg
+│   │   │   ├── chevron-down.svg
+│   │   │   ├── chevron-expand.svg
+│   │   │   ├── chevron-left.svg
+│   │   │   ├── chevron-right.svg
+│   │   │   ├── chevron-up.svg
+│   │   │   ├── circle-fill.svg
+│   │   │   ├── circle-half.svg
+│   │   │   ├── circle-square.svg
+│   │   │   ├── circle.svg
+│   │   │   ├── claude.svg
+│   │   │   ├── clipboard-check-fill.svg
+│   │   │   ├── clipboard-check.svg
+│   │   │   ├── clipboard-data-fill.svg
+│   │   │   ├── clipboard-data.svg
+│   │   │   ├── clipboard-fill.svg
+│   │   │   ├── clipboard-heart-fill.svg
+│   │   │   ├── clipboard-heart.svg
+│   │   │   ├── clipboard-minus-fill.svg
+│   │   │   ├── clipboard-minus.svg
+│   │   │   ├── clipboard-plus-fill.svg
+│   │   │   ├── clipboard-plus.svg
+│   │   │   ├── clipboard-pulse.svg
+│   │   │   ├── clipboard-x-fill.svg
+│   │   │   ├── clipboard-x.svg
+│   │   │   ├── clipboard.svg
+│   │   │   ├── clipboard2-check-fill.svg
+│   │   │   ├── clipboard2-check.svg
+│   │   │   ├── clipboard2-data-fill.svg
+│   │   │   ├── clipboard2-data.svg
+│   │   │   ├── clipboard2-fill.svg
+│   │   │   ├── clipboard2-heart-fill.svg
+│   │   │   ├── clipboard2-heart.svg
+│   │   │   ├── clipboard2-minus-fill.svg
+│   │   │   ├── clipboard2-minus.svg
+│   │   │   ├── clipboard2-plus-fill.svg
+│   │   │   ├── clipboard2-plus.svg
+│   │   │   ├── clipboard2-pulse-fill.svg
+│   │   │   ├── clipboard2-pulse.svg
+│   │   │   ├── clipboard2-x-fill.svg
+│   │   │   ├── clipboard2-x.svg
+│   │   │   ├── clipboard2.svg
+│   │   │   ├── clock-fill.svg
+│   │   │   ├── clock-history.svg
+│   │   │   ├── clock.svg
+│   │   │   ├── cloud-arrow-down-fill.svg
+│   │   │   ├── cloud-arrow-down.svg
+│   │   │   ├── cloud-arrow-up-fill.svg
+│   │   │   ├── cloud-arrow-up.svg
+│   │   │   ├── cloud-check-fill.svg
+│   │   │   ├── cloud-check.svg
+│   │   │   ├── cloud-download-fill.svg
+│   │   │   ├── cloud-download.svg
+│   │   │   ├── cloud-drizzle-fill.svg
+│   │   │   ├── cloud-drizzle.svg
+│   │   │   ├── cloud-fill.svg
+│   │   │   ├── cloud-fog-fill.svg
+│   │   │   ├── cloud-fog.svg
+│   │   │   ├── cloud-fog2-fill.svg
+│   │   │   ├── cloud-fog2.svg
+│   │   │   ├── cloud-hail-fill.svg
+│   │   │   ├── cloud-hail.svg
+│   │   │   ├── cloud-haze-fill.svg
+│   │   │   ├── cloud-haze.svg
+│   │   │   ├── cloud-haze2-fill.svg
+│   │   │   ├── cloud-haze2.svg
+│   │   │   ├── cloud-lightning-fill.svg
+│   │   │   ├── cloud-lightning-rain-fill.svg
+│   │   │   ├── cloud-lightning-rain.svg
+│   │   │   ├── cloud-lightning.svg
+│   │   │   ├── cloud-minus-fill.svg
+│   │   │   ├── cloud-minus.svg
+│   │   │   ├── cloud-moon-fill.svg
+│   │   │   ├── cloud-moon.svg
+│   │   │   ├── cloud-plus-fill.svg
+│   │   │   ├── cloud-plus.svg
+│   │   │   ├── cloud-rain-fill.svg
+│   │   │   ├── cloud-rain-heavy-fill.svg
+│   │   │   ├── cloud-rain-heavy.svg
+│   │   │   ├── cloud-rain.svg
+│   │   │   ├── cloud-slash-fill.svg
+│   │   │   ├── cloud-slash.svg
+│   │   │   ├── cloud-sleet-fill.svg
+│   │   │   ├── cloud-sleet.svg
+│   │   │   ├── cloud-snow-fill.svg
+│   │   │   ├── cloud-snow.svg
+│   │   │   ├── cloud-sun-fill.svg
+│   │   │   ├── cloud-sun.svg
+│   │   │   ├── cloud-upload-fill.svg
+│   │   │   ├── cloud-upload.svg
+│   │   │   ├── cloud.svg
+│   │   │   ├── clouds-fill.svg
+│   │   │   ├── clouds.svg
+│   │   │   ├── cloudy-fill.svg
+│   │   │   ├── cloudy.svg
+│   │   │   ├── code-slash.svg
+│   │   │   ├── code-square.svg
+│   │   │   ├── code.svg
+│   │   │   ├── coin.svg
+│   │   │   ├── collection-fill.svg
+│   │   │   ├── collection-play-fill.svg
+│   │   │   ├── collection-play.svg
+│   │   │   ├── collection.svg
+│   │   │   ├── columns-gap.svg
+│   │   │   ├── columns.svg
+│   │   │   ├── command.svg
+│   │   │   ├── compass-fill.svg
+│   │   │   ├── compass.svg
+│   │   │   ├── cone-striped.svg
+│   │   │   ├── cone.svg
+│   │   │   ├── controller.svg
+│   │   │   ├── cookie.svg
+│   │   │   ├── copy.svg
+│   │   │   ├── cpu-fill.svg
+│   │   │   ├── cpu.svg
+│   │   │   ├── credit-card-2-back-fill.svg
+│   │   │   ├── credit-card-2-back.svg
+│   │   │   ├── credit-card-2-front-fill.svg
+│   │   │   ├── credit-card-2-front.svg
+│   │   │   ├── credit-card-fill.svg
+│   │   │   ├── credit-card.svg
+│   │   │   ├── crop.svg
+│   │   │   ├── crosshair.svg
+│   │   │   ├── crosshair2.svg
+│   │   │   ├── css.svg
+│   │   │   ├── cup-fill.svg
+│   │   │   ├── cup-hot-fill.svg
+│   │   │   ├── cup-hot.svg
+│   │   │   ├── cup-straw.svg
+│   │   │   ├── cup.svg
+│   │   │   ├── currency-bitcoin.svg
+│   │   │   ├── currency-dollar.svg
+│   │   │   ├── currency-euro.svg
+│   │   │   ├── currency-exchange.svg
+│   │   │   ├── currency-pound.svg
+│   │   │   ├── currency-rupee.svg
+│   │   │   ├── currency-yen.svg
+│   │   │   ├── cursor-fill.svg
+│   │   │   ├── cursor-text.svg
+│   │   │   ├── cursor.svg
+│   │   │   ├── dash-circle-dotted.svg
+│   │   │   ├── dash-circle-fill.svg
+│   │   │   ├── dash-circle.svg
+│   │   │   ├── dash-lg.svg
+│   │   │   ├── dash-square-dotted.svg
+│   │   │   ├── dash-square-fill.svg
+│   │   │   ├── dash-square.svg
+│   │   │   ├── dash.svg
+│   │   │   ├── database-add.svg
+│   │   │   ├── database-check.svg
+│   │   │   ├── database-dash.svg
+│   │   │   ├── database-down.svg
+│   │   │   ├── database-exclamation.svg
+│   │   │   ├── database-fill-add.svg
+│   │   │   ├── database-fill-check.svg
+│   │   │   ├── database-fill-dash.svg
+│   │   │   ├── database-fill-down.svg
+│   │   │   ├── database-fill-exclamation.svg
+│   │   │   ├── database-fill-gear.svg
+│   │   │   ├── database-fill-lock.svg
+│   │   │   ├── database-fill-slash.svg
+│   │   │   ├── database-fill-up.svg
+│   │   │   ├── database-fill-x.svg
+│   │   │   ├── database-fill.svg
+│   │   │   ├── database-gear.svg
+│   │   │   ├── database-lock.svg
+│   │   │   ├── database-slash.svg
+│   │   │   ├── database-up.svg
+│   │   │   ├── database-x.svg
+│   │   │   ├── database.svg
+│   │   │   ├── device-hdd-fill.svg
+│   │   │   ├── device-hdd.svg
+│   │   │   ├── device-ssd-fill.svg
+│   │   │   ├── device-ssd.svg
+│   │   │   ├── diagram-2-fill.svg
+│   │   │   ├── diagram-2.svg
+│   │   │   ├── diagram-3-fill.svg
+│   │   │   ├── diagram-3.svg
+│   │   │   ├── diamond-fill.svg
+│   │   │   ├── diamond-half.svg
+│   │   │   ├── diamond.svg
+│   │   │   ├── dice-1-fill.svg
+│   │   │   ├── dice-1.svg
+│   │   │   ├── dice-2-fill.svg
+│   │   │   ├── dice-2.svg
+│   │   │   ├── dice-3-fill.svg
+│   │   │   ├── dice-3.svg
+│   │   │   ├── dice-4-fill.svg
+│   │   │   ├── dice-4.svg
+│   │   │   ├── dice-5-fill.svg
+│   │   │   ├── dice-5.svg
+│   │   │   ├── dice-6-fill.svg
+│   │   │   ├── dice-6.svg
+│   │   │   ├── disc-fill.svg
+│   │   │   ├── disc.svg
+│   │   │   ├── discord.svg
+│   │   │   ├── display-fill.svg
+│   │   │   ├── display.svg
+│   │   │   ├── displayport-fill.svg
+│   │   │   ├── displayport.svg
+│   │   │   ├── distribute-horizontal.svg
+│   │   │   ├── distribute-vertical.svg
+│   │   │   ├── door-closed-fill.svg
+│   │   │   ├── door-closed.svg
+│   │   │   ├── door-open-fill.svg
+│   │   │   ├── door-open.svg
+│   │   │   ├── dot.svg
+│   │   │   ├── download.svg
+│   │   │   ├── dpad-fill.svg
+│   │   │   ├── dpad.svg
+│   │   │   ├── dribbble.svg
+│   │   │   ├── dropbox.svg
+│   │   │   ├── droplet-fill.svg
+│   │   │   ├── droplet-half.svg
+│   │   │   ├── droplet.svg
+│   │   │   ├── duffle-fill.svg
+│   │   │   ├── duffle.svg
+│   │   │   ├── ear-fill.svg
+│   │   │   ├── ear.svg
+│   │   │   ├── earbuds.svg
+│   │   │   ├── easel-fill.svg
+│   │   │   ├── easel.svg
+│   │   │   ├── easel2-fill.svg
+│   │   │   ├── easel2.svg
+│   │   │   ├── easel3-fill.svg
+│   │   │   ├── easel3.svg
+│   │   │   ├── egg-fill.svg
+│   │   │   ├── egg-fried.svg
+│   │   │   ├── egg.svg
+│   │   │   ├── eject-fill.svg
+│   │   │   ├── eject.svg
+│   │   │   ├── emoji-angry-fill.svg
+│   │   │   ├── emoji-angry.svg
+│   │   │   ├── emoji-astonished-fill.svg
+│   │   │   ├── emoji-astonished.svg
+│   │   │   ├── emoji-dizzy-fill.svg
+│   │   │   ├── emoji-dizzy.svg
+│   │   │   ├── emoji-expressionless-fill.svg
+│   │   │   ├── emoji-expressionless.svg
+│   │   │   ├── emoji-frown-fill.svg
+│   │   │   ├── emoji-frown.svg
+│   │   │   ├── emoji-grimace-fill.svg
+│   │   │   ├── emoji-grimace.svg
+│   │   │   ├── emoji-grin-fill.svg
+│   │   │   ├── emoji-grin.svg
+│   │   │   ├── emoji-heart-eyes-fill.svg
+│   │   │   ├── emoji-heart-eyes.svg
+│   │   │   ├── emoji-kiss-fill.svg
+│   │   │   ├── emoji-kiss.svg
+│   │   │   ├── emoji-laughing-fill.svg
+│   │   │   ├── emoji-laughing.svg
+│   │   │   ├── emoji-neutral-fill.svg
+│   │   │   ├── emoji-neutral.svg
+│   │   │   ├── emoji-smile-fill.svg
+│   │   │   ├── emoji-smile-upside-down-fill.svg
+│   │   │   ├── emoji-smile-upside-down.svg
+│   │   │   ├── emoji-smile.svg
+│   │   │   ├── emoji-sunglasses-fill.svg
+│   │   │   ├── emoji-sunglasses.svg
+│   │   │   ├── emoji-surprise-fill.svg
+│   │   │   ├── emoji-surprise.svg
+│   │   │   ├── emoji-tear-fill.svg
+│   │   │   ├── emoji-tear.svg
+│   │   │   ├── emoji-wink-fill.svg
+│   │   │   ├── emoji-wink.svg
+│   │   │   ├── envelope-arrow-down-fill.svg
+│   │   │   ├── envelope-arrow-down.svg
+│   │   │   ├── envelope-arrow-up-fill.svg
+│   │   │   ├── envelope-arrow-up.svg
+│   │   │   ├── envelope-at-fill.svg
+│   │   │   ├── envelope-at.svg
+│   │   │   ├── envelope-check-fill.svg
+│   │   │   ├── envelope-check.svg
+│   │   │   ├── envelope-dash-fill.svg
+│   │   │   ├── envelope-dash.svg
+│   │   │   ├── envelope-exclamation-fill.svg
+│   │   │   ├── envelope-exclamation.svg
+│   │   │   ├── envelope-fill.svg
+│   │   │   ├── envelope-heart-fill.svg
+│   │   │   ├── envelope-heart.svg
+│   │   │   ├── envelope-open-fill.svg
+│   │   │   ├── envelope-open-heart-fill.svg
+│   │   │   ├── envelope-open-heart.svg
+│   │   │   ├── envelope-open.svg
+│   │   │   ├── envelope-paper-fill.svg
+│   │   │   ├── envelope-paper-heart-fill.svg
+│   │   │   ├── envelope-paper-heart.svg
+│   │   │   ├── envelope-paper.svg
+│   │   │   ├── envelope-plus-fill.svg
+│   │   │   ├── envelope-plus.svg
+│   │   │   ├── envelope-slash-fill.svg
+│   │   │   ├── envelope-slash.svg
+│   │   │   ├── envelope-x-fill.svg
+│   │   │   ├── envelope-x.svg
+│   │   │   ├── envelope.svg
+│   │   │   ├── eraser-fill.svg
+│   │   │   ├── eraser.svg
+│   │   │   ├── escape.svg
+│   │   │   ├── ethernet.svg
+│   │   │   ├── ev-front-fill.svg
+│   │   │   ├── ev-front.svg
+│   │   │   ├── ev-station-fill.svg
+│   │   │   ├── ev-station.svg
+│   │   │   ├── exclamation-circle-fill.svg
+│   │   │   ├── exclamation-circle.svg
+│   │   │   ├── exclamation-diamond-fill.svg
+│   │   │   ├── exclamation-diamond.svg
+│   │   │   ├── exclamation-lg.svg
+│   │   │   ├── exclamation-octagon-fill.svg
+│   │   │   ├── exclamation-octagon.svg
+│   │   │   ├── exclamation-square-fill.svg
+│   │   │   ├── exclamation-square.svg
+│   │   │   ├── exclamation-triangle-fill.svg
+│   │   │   ├── exclamation-triangle.svg
+│   │   │   ├── exclamation.svg
+│   │   │   ├── exclude.svg
+│   │   │   ├── explicit-fill.svg
+│   │   │   ├── explicit.svg
+│   │   │   ├── exposure.svg
+│   │   │   ├── eye-fill.svg
+│   │   │   ├── eye-slash-fill.svg
+│   │   │   ├── eye-slash.svg
+│   │   │   ├── eye.svg
+│   │   │   ├── eyedropper.svg
+│   │   │   ├── eyeglasses.svg
+│   │   │   ├── facebook.svg
+│   │   │   ├── fan.svg
+│   │   │   ├── fast-forward-btn-fill.svg
+│   │   │   ├── fast-forward-btn.svg
+│   │   │   ├── fast-forward-circle-fill.svg
+│   │   │   ├── fast-forward-circle.svg
+│   │   │   ├── fast-forward-fill.svg
+│   │   │   ├── fast-forward.svg
+│   │   │   ├── feather.svg
+│   │   │   ├── feather2.svg
+│   │   │   ├── file-arrow-down-fill.svg
+│   │   │   ├── file-arrow-down.svg
+│   │   │   ├── file-arrow-up-fill.svg
+│   │   │   ├── file-arrow-up.svg
+│   │   │   ├── file-bar-graph-fill.svg
+│   │   │   ├── file-bar-graph.svg
+│   │   │   ├── file-binary-fill.svg
+│   │   │   ├── file-binary.svg
+│   │   │   ├── file-break-fill.svg
+│   │   │   ├── file-break.svg
+│   │   │   ├── file-check-fill.svg
+│   │   │   ├── file-check.svg
+│   │   │   ├── file-code-fill.svg
+│   │   │   ├── file-code.svg
+│   │   │   ├── file-diff-fill.svg
+│   │   │   ├── file-diff.svg
+│   │   │   ├── file-earmark-arrow-down-fill.svg
+│   │   │   ├── file-earmark-arrow-down.svg
+│   │   │   ├── file-earmark-arrow-up-fill.svg
+│   │   │   ├── file-earmark-arrow-up.svg
+│   │   │   ├── file-earmark-bar-graph-fill.svg
+│   │   │   ├── file-earmark-bar-graph.svg
+│   │   │   ├── file-earmark-binary-fill.svg
+│   │   │   ├── file-earmark-binary.svg
+│   │   │   ├── file-earmark-break-fill.svg
+│   │   │   ├── file-earmark-break.svg
+│   │   │   ├── file-earmark-check-fill.svg
+│   │   │   ├── file-earmark-check.svg
+│   │   │   ├── file-earmark-code-fill.svg
+│   │   │   ├── file-earmark-code.svg
+│   │   │   ├── file-earmark-diff-fill.svg
+│   │   │   ├── file-earmark-diff.svg
+│   │   │   ├── file-earmark-easel-fill.svg
+│   │   │   ├── file-earmark-easel.svg
+│   │   │   ├── file-earmark-excel-fill.svg
+│   │   │   ├── file-earmark-excel.svg
+│   │   │   ├── file-earmark-fill.svg
+│   │   │   ├── file-earmark-font-fill.svg
+│   │   │   ├── file-earmark-font.svg
+│   │   │   ├── file-earmark-image-fill.svg
+│   │   │   ├── file-earmark-image.svg
+│   │   │   ├── file-earmark-lock-fill.svg
+│   │   │   ├── file-earmark-lock.svg
+│   │   │   ├── file-earmark-lock2-fill.svg
+│   │   │   ├── file-earmark-lock2.svg
+│   │   │   ├── file-earmark-medical-fill.svg
+│   │   │   ├── file-earmark-medical.svg
+│   │   │   ├── file-earmark-minus-fill.svg
+│   │   │   ├── file-earmark-minus.svg
+│   │   │   ├── file-earmark-music-fill.svg
+│   │   │   ├── file-earmark-music.svg
+│   │   │   ├── file-earmark-pdf-fill.svg
+│   │   │   ├── file-earmark-pdf.svg
+│   │   │   ├── file-earmark-person-fill.svg
+│   │   │   ├── file-earmark-person.svg
+│   │   │   ├── file-earmark-play-fill.svg
+│   │   │   ├── file-earmark-play.svg
+│   │   │   ├── file-earmark-plus-fill.svg
+│   │   │   ├── file-earmark-plus.svg
+│   │   │   ├── file-earmark-post-fill.svg
+│   │   │   ├── file-earmark-post.svg
+│   │   │   ├── file-earmark-ppt-fill.svg
+│   │   │   ├── file-earmark-ppt.svg
+│   │   │   ├── file-earmark-richtext-fill.svg
+│   │   │   ├── file-earmark-richtext.svg
+│   │   │   ├── file-earmark-ruled-fill.svg
+│   │   │   ├── file-earmark-ruled.svg
+│   │   │   ├── file-earmark-slides-fill.svg
+│   │   │   ├── file-earmark-slides.svg
+│   │   │   ├── file-earmark-spreadsheet-fill.svg
+│   │   │   ├── file-earmark-spreadsheet.svg
+│   │   │   ├── file-earmark-text-fill.svg
+│   │   │   ├── file-earmark-text.svg
+│   │   │   ├── file-earmark-word-fill.svg
+│   │   │   ├── file-earmark-word.svg
+│   │   │   ├── file-earmark-x-fill.svg
+│   │   │   ├── file-earmark-x.svg
+│   │   │   ├── file-earmark-zip-fill.svg
+│   │   │   ├── file-earmark-zip.svg
+│   │   │   ├── file-earmark.svg
+│   │   │   ├── file-easel-fill.svg
+│   │   │   ├── file-easel.svg
+│   │   │   ├── file-excel-fill.svg
+│   │   │   ├── file-excel.svg
+│   │   │   ├── file-fill.svg
+│   │   │   ├── file-font-fill.svg
+│   │   │   ├── file-font.svg
+│   │   │   ├── file-image-fill.svg
+│   │   │   ├── file-image.svg
+│   │   │   ├── file-lock-fill.svg
+│   │   │   ├── file-lock.svg
+│   │   │   ├── file-lock2-fill.svg
+│   │   │   ├── file-lock2.svg
+│   │   │   ├── file-medical-fill.svg
+│   │   │   ├── file-medical.svg
+│   │   │   ├── file-minus-fill.svg
+│   │   │   ├── file-minus.svg
+│   │   │   ├── file-music-fill.svg
+│   │   │   ├── file-music.svg
+│   │   │   ├── file-pdf-fill.svg
+│   │   │   ├── file-pdf.svg
+│   │   │   ├── file-person-fill.svg
+│   │   │   ├── file-person.svg
+│   │   │   ├── file-play-fill.svg
+│   │   │   ├── file-play.svg
+│   │   │   ├── file-plus-fill.svg
+│   │   │   ├── file-plus.svg
+│   │   │   ├── file-post-fill.svg
+│   │   │   ├── file-post.svg
+│   │   │   ├── file-ppt-fill.svg
+│   │   │   ├── file-ppt.svg
+│   │   │   ├── file-richtext-fill.svg
+│   │   │   ├── file-richtext.svg
+│   │   │   ├── file-ruled-fill.svg
+│   │   │   ├── file-ruled.svg
+│   │   │   ├── file-slides-fill.svg
+│   │   │   ├── file-slides.svg
+│   │   │   ├── file-spreadsheet-fill.svg
+│   │   │   ├── file-spreadsheet.svg
+│   │   │   ├── file-text-fill.svg
+│   │   │   ├── file-text.svg
+│   │   │   ├── file-word-fill.svg
+│   │   │   ├── file-word.svg
+│   │   │   ├── file-x-fill.svg
+│   │   │   ├── file-x.svg
+│   │   │   ├── file-zip-fill.svg
+│   │   │   ├── file-zip.svg
+│   │   │   ├── file.svg
+│   │   │   ├── files-alt.svg
+│   │   │   ├── files.svg
+│   │   │   ├── filetype-aac.svg
+│   │   │   ├── filetype-ai.svg
+│   │   │   ├── filetype-bmp.svg
+│   │   │   ├── filetype-cs.svg
+│   │   │   ├── filetype-css.svg
+│   │   │   ├── filetype-csv.svg
+│   │   │   ├── filetype-doc.svg
+│   │   │   ├── filetype-docx.svg
+│   │   │   ├── filetype-exe.svg
+│   │   │   ├── filetype-gif.svg
+│   │   │   ├── filetype-heic.svg
+│   │   │   ├── filetype-html.svg
+│   │   │   ├── filetype-java.svg
+│   │   │   ├── filetype-jpg.svg
+│   │   │   ├── filetype-js.svg
+│   │   │   ├── filetype-json.svg
+│   │   │   ├── filetype-jsx.svg
+│   │   │   ├── filetype-key.svg
+│   │   │   ├── filetype-m4p.svg
+│   │   │   ├── filetype-md.svg
+│   │   │   ├── filetype-mdx.svg
+│   │   │   ├── filetype-mov.svg
+│   │   │   ├── filetype-mp3.svg
+│   │   │   ├── filetype-mp4.svg
+│   │   │   ├── filetype-otf.svg
+│   │   │   ├── filetype-pdf.svg
+│   │   │   ├── filetype-php.svg
+│   │   │   ├── filetype-png.svg
+│   │   │   ├── filetype-ppt.svg
+│   │   │   ├── filetype-pptx.svg
+│   │   │   ├── filetype-psd.svg
+│   │   │   ├── filetype-py.svg
+│   │   │   ├── filetype-raw.svg
+│   │   │   ├── filetype-rb.svg
+│   │   │   ├── filetype-sass.svg
+│   │   │   ├── filetype-scss.svg
+│   │   │   ├── filetype-sh.svg
+│   │   │   ├── filetype-sql.svg
+│   │   │   ├── filetype-svg.svg
+│   │   │   ├── filetype-tiff.svg
+│   │   │   ├── filetype-tsx.svg
+│   │   │   ├── filetype-ttf.svg
+│   │   │   ├── filetype-txt.svg
+│   │   │   ├── filetype-wav.svg
+│   │   │   ├── filetype-woff.svg
+│   │   │   ├── filetype-xls.svg
+│   │   │   ├── filetype-xlsx.svg
+│   │   │   ├── filetype-xml.svg
+│   │   │   ├── filetype-yml.svg
+│   │   │   ├── film.svg
+│   │   │   ├── filter-circle-fill.svg
+│   │   │   ├── filter-circle.svg
+│   │   │   ├── filter-left.svg
+│   │   │   ├── filter-right.svg
+│   │   │   ├── filter-square-fill.svg
+│   │   │   ├── filter-square.svg
+│   │   │   ├── filter.svg
+│   │   │   ├── fingerprint.svg
+│   │   │   ├── fire.svg
+│   │   │   ├── flag-fill.svg
+│   │   │   ├── flag.svg
+│   │   │   ├── flask-fill.svg
+│   │   │   ├── flask-florence-fill.svg
+│   │   │   ├── flask-florence.svg
+│   │   │   ├── flask.svg
+│   │   │   ├── floppy-fill.svg
+│   │   │   ├── floppy.svg
+│   │   │   ├── floppy2-fill.svg
+│   │   │   ├── floppy2.svg
+│   │   │   ├── flower1.svg
+│   │   │   ├── flower2.svg
+│   │   │   ├── flower3.svg
+│   │   │   ├── folder-check.svg
+│   │   │   ├── folder-fill.svg
+│   │   │   ├── folder-minus.svg
+│   │   │   ├── folder-plus.svg
+│   │   │   ├── folder-symlink-fill.svg
+│   │   │   ├── folder-symlink.svg
+│   │   │   ├── folder-x.svg
+│   │   │   ├── folder.svg
+│   │   │   ├── folder2-open.svg
+│   │   │   ├── folder2.svg
+│   │   │   ├── fonts.svg
+│   │   │   ├── fork-knife.svg
+│   │   │   ├── forward-fill.svg
+│   │   │   ├── forward.svg
+│   │   │   ├── front.svg
+│   │   │   ├── fuel-pump-diesel-fill.svg
+│   │   │   ├── fuel-pump-diesel.svg
+│   │   │   ├── fuel-pump-fill.svg
+│   │   │   ├── fuel-pump.svg
+│   │   │   ├── fullscreen-exit.svg
+│   │   │   ├── fullscreen.svg
+│   │   │   ├── funnel-fill.svg
+│   │   │   ├── funnel.svg
+│   │   │   ├── gear-fill.svg
+│   │   │   ├── gear-wide-connected.svg
+│   │   │   ├── gear-wide.svg
+│   │   │   ├── gear.svg
+│   │   │   ├── gem.svg
+│   │   │   ├── gender-ambiguous.svg
+│   │   │   ├── gender-female.svg
+│   │   │   ├── gender-male.svg
+│   │   │   ├── gender-neuter.svg
+│   │   │   ├── gender-trans.svg
+│   │   │   ├── geo-alt-fill.svg
+│   │   │   ├── geo-alt.svg
+│   │   │   ├── geo-fill.svg
+│   │   │   ├── geo.svg
+│   │   │   ├── gift-fill.svg
+│   │   │   ├── gift.svg
+│   │   │   ├── git.svg
+│   │   │   ├── github.svg
+│   │   │   ├── gitlab.svg
+│   │   │   ├── globe-americas-fill.svg
+│   │   │   ├── globe-americas.svg
+│   │   │   ├── globe-asia-australia-fill.svg
+│   │   │   ├── globe-asia-australia.svg
+│   │   │   ├── globe-central-south-asia-fill.svg
+│   │   │   ├── globe-central-south-asia.svg
+│   │   │   ├── globe-europe-africa-fill.svg
+│   │   │   ├── globe-europe-africa.svg
+│   │   │   ├── globe.svg
+│   │   │   ├── globe2.svg
+│   │   │   ├── google-play.svg
+│   │   │   ├── google.svg
+│   │   │   ├── gpu-card.svg
+│   │   │   ├── graph-down-arrow.svg
+│   │   │   ├── graph-down.svg
+│   │   │   ├── graph-up-arrow.svg
+│   │   │   ├── graph-up.svg
+│   │   │   ├── grid-1x2-fill.svg
+│   │   │   ├── grid-1x2.svg
+│   │   │   ├── grid-3x2-gap-fill.svg
+│   │   │   ├── grid-3x2-gap.svg
+│   │   │   ├── grid-3x2.svg
+│   │   │   ├── grid-3x3-gap-fill.svg
+│   │   │   ├── grid-3x3-gap.svg
+│   │   │   ├── grid-3x3.svg
+│   │   │   ├── grid-fill.svg
+│   │   │   ├── grid.svg
+│   │   │   ├── grip-horizontal.svg
+│   │   │   ├── grip-vertical.svg
+│   │   │   ├── h-circle-fill.svg
+│   │   │   ├── h-circle.svg
+│   │   │   ├── h-square-fill.svg
+│   │   │   ├── h-square.svg
+│   │   │   ├── hammer.svg
+│   │   │   ├── hand-index-fill.svg
+│   │   │   ├── hand-index-thumb-fill.svg
+│   │   │   ├── hand-index-thumb.svg
+│   │   │   ├── hand-index.svg
+│   │   │   ├── hand-thumbs-down-fill.svg
+│   │   │   ├── hand-thumbs-down.svg
+│   │   │   ├── hand-thumbs-up-fill.svg
+│   │   │   ├── hand-thumbs-up.svg
+│   │   │   ├── handbag-fill.svg
+│   │   │   ├── handbag.svg
+│   │   │   ├── hash.svg
+│   │   │   ├── hdd-fill.svg
+│   │   │   ├── hdd-network-fill.svg
+│   │   │   ├── hdd-network.svg
+│   │   │   ├── hdd-rack-fill.svg
+│   │   │   ├── hdd-rack.svg
+│   │   │   ├── hdd-stack-fill.svg
+│   │   │   ├── hdd-stack.svg
+│   │   │   ├── hdd.svg
+│   │   │   ├── hdmi-fill.svg
+│   │   │   ├── hdmi.svg
+│   │   │   ├── headphones.svg
+│   │   │   ├── headset-vr.svg
+│   │   │   ├── headset.svg
+│   │   │   ├── heart-arrow.svg
+│   │   │   ├── heart-fill.svg
+│   │   │   ├── heart-half.svg
+│   │   │   ├── heart-pulse-fill.svg
+│   │   │   ├── heart-pulse.svg
+│   │   │   ├── heart.svg
+│   │   │   ├── heartbreak-fill.svg
+│   │   │   ├── heartbreak.svg
+│   │   │   ├── hearts.svg
+│   │   │   ├── heptagon-fill.svg
+│   │   │   ├── heptagon-half.svg
+│   │   │   ├── heptagon.svg
+│   │   │   ├── hexagon-fill.svg
+│   │   │   ├── hexagon-half.svg
+│   │   │   ├── hexagon.svg
+│   │   │   ├── highlighter.svg
+│   │   │   ├── highlights.svg
+│   │   │   ├── hospital-fill.svg
+│   │   │   ├── hospital.svg
+│   │   │   ├── hourglass-bottom.svg
+│   │   │   ├── hourglass-split.svg
+│   │   │   ├── hourglass-top.svg
+│   │   │   ├── hourglass.svg
+│   │   │   ├── house-add-fill.svg
+│   │   │   ├── house-add.svg
+│   │   │   ├── house-check-fill.svg
+│   │   │   ├── house-check.svg
+│   │   │   ├── house-dash-fill.svg
+│   │   │   ├── house-dash.svg
+│   │   │   ├── house-door-fill.svg
+│   │   │   ├── house-door.svg
+│   │   │   ├── house-down-fill.svg
+│   │   │   ├── house-down.svg
+│   │   │   ├── house-exclamation-fill.svg
+│   │   │   ├── house-exclamation.svg
+│   │   │   ├── house-fill.svg
+│   │   │   ├── house-gear-fill.svg
+│   │   │   ├── house-gear.svg
+│   │   │   ├── house-heart-fill.svg
+│   │   │   ├── house-heart.svg
+│   │   │   ├── house-lock-fill.svg
+│   │   │   ├── house-lock.svg
+│   │   │   ├── house-slash-fill.svg
+│   │   │   ├── house-slash.svg
+│   │   │   ├── house-up-fill.svg
+│   │   │   ├── house-up.svg
+│   │   │   ├── house-x-fill.svg
+│   │   │   ├── house-x.svg
+│   │   │   ├── house.svg
+│   │   │   ├── houses-fill.svg
+│   │   │   ├── houses.svg
+│   │   │   ├── hr.svg
+│   │   │   ├── hurricane.svg
+│   │   │   ├── hypnotize.svg
+│   │   │   ├── image-alt.svg
+│   │   │   ├── image-fill.svg
+│   │   │   ├── image.svg
+│   │   │   ├── images.svg
+│   │   │   ├── inbox-fill.svg
+│   │   │   ├── inbox.svg
+│   │   │   ├── inboxes-fill.svg
+│   │   │   ├── inboxes.svg
+│   │   │   ├── incognito.svg
+│   │   │   ├── indent.svg
+│   │   │   ├── infinity.svg
+│   │   │   ├── info-circle-fill.svg
+│   │   │   ├── info-circle.svg
+│   │   │   ├── info-lg.svg
+│   │   │   ├── info-square-fill.svg
+│   │   │   ├── info-square.svg
+│   │   │   ├── info.svg
+│   │   │   ├── input-cursor-text.svg
+│   │   │   ├── input-cursor.svg
+│   │   │   ├── instagram.svg
+│   │   │   ├── intersect.svg
+│   │   │   ├── javascript.svg
+│   │   │   ├── journal-album.svg
+│   │   │   ├── journal-arrow-down.svg
+│   │   │   ├── journal-arrow-up.svg
+│   │   │   ├── journal-bookmark-fill.svg
+│   │   │   ├── journal-bookmark.svg
+│   │   │   ├── journal-check.svg
+│   │   │   ├── journal-code.svg
+│   │   │   ├── journal-medical.svg
+│   │   │   ├── journal-minus.svg
+│   │   │   ├── journal-plus.svg
+│   │   │   ├── journal-richtext.svg
+│   │   │   ├── journal-text.svg
+│   │   │   ├── journal-x.svg
+│   │   │   ├── journal.svg
+│   │   │   ├── journals.svg
+│   │   │   ├── joystick.svg
+│   │   │   ├── justify-left.svg
+│   │   │   ├── justify-right.svg
+│   │   │   ├── justify.svg
+│   │   │   ├── kanban-fill.svg
+│   │   │   ├── kanban.svg
+│   │   │   ├── key-fill.svg
+│   │   │   ├── key.svg
+│   │   │   ├── keyboard-fill.svg
+│   │   │   ├── keyboard.svg
+│   │   │   ├── ladder.svg
+│   │   │   ├── lamp-fill.svg
+│   │   │   ├── lamp.svg
+│   │   │   ├── laptop-fill.svg
+│   │   │   ├── laptop.svg
+│   │   │   ├── layer-backward.svg
+│   │   │   ├── layer-forward.svg
+│   │   │   ├── layers-fill.svg
+│   │   │   ├── layers-half.svg
+│   │   │   ├── layers.svg
+│   │   │   ├── layout-sidebar-inset-reverse.svg
+│   │   │   ├── layout-sidebar-inset.svg
+│   │   │   ├── layout-sidebar-reverse.svg
+│   │   │   ├── layout-sidebar.svg
+│   │   │   ├── layout-split.svg
+│   │   │   ├── layout-text-sidebar-reverse.svg
+│   │   │   ├── layout-text-sidebar.svg
+│   │   │   ├── layout-text-window-reverse.svg
+│   │   │   ├── layout-text-window.svg
+│   │   │   ├── layout-three-columns.svg
+│   │   │   ├── layout-wtf.svg
+│   │   │   ├── leaf-fill.svg
+│   │   │   ├── leaf.svg
+│   │   │   ├── life-preserver.svg
+│   │   │   ├── lightbulb-fill.svg
+│   │   │   ├── lightbulb-off-fill.svg
+│   │   │   ├── lightbulb-off.svg
+│   │   │   ├── lightbulb.svg
+│   │   │   ├── lightning-charge-fill.svg
+│   │   │   ├── lightning-charge.svg
+│   │   │   ├── lightning-fill.svg
+│   │   │   ├── lightning.svg
+│   │   │   ├── line.svg
+│   │   │   ├── link-45deg.svg
+│   │   │   ├── link.svg
+│   │   │   ├── linkedin.svg
+│   │   │   ├── list-check.svg
+│   │   │   ├── list-columns-reverse.svg
+│   │   │   ├── list-columns.svg
+│   │   │   ├── list-nested.svg
+│   │   │   ├── list-ol.svg
+│   │   │   ├── list-stars.svg
+│   │   │   ├── list-task.svg
+│   │   │   ├── list-ul.svg
+│   │   │   ├── list.svg
+│   │   │   ├── lock-fill.svg
+│   │   │   ├── lock.svg
+│   │   │   ├── luggage-fill.svg
+│   │   │   ├── luggage.svg
+│   │   │   ├── lungs-fill.svg
+│   │   │   ├── lungs.svg
+│   │   │   ├── magic.svg
+│   │   │   ├── magnet-fill.svg
+│   │   │   ├── magnet.svg
+│   │   │   ├── mailbox-flag.svg
+│   │   │   ├── mailbox.svg
+│   │   │   ├── mailbox2-flag.svg
+│   │   │   ├── mailbox2.svg
+│   │   │   ├── map-fill.svg
+│   │   │   ├── map.svg
+│   │   │   ├── markdown-fill.svg
+│   │   │   ├── markdown.svg
+│   │   │   ├── marker-tip.svg
+│   │   │   ├── mask.svg
+│   │   │   ├── mastodon.svg
+│   │   │   ├── measuring-cup-fill.svg
+│   │   │   ├── measuring-cup.svg
+│   │   │   ├── medium.svg
+│   │   │   ├── megaphone-fill.svg
+│   │   │   ├── megaphone.svg
+│   │   │   ├── memory.svg
+│   │   │   ├── menu-app-fill.svg
+│   │   │   ├── menu-app.svg
+│   │   │   ├── menu-button-fill.svg
+│   │   │   ├── menu-button-wide-fill.svg
+│   │   │   ├── menu-button-wide.svg
+│   │   │   ├── menu-button.svg
+│   │   │   ├── menu-down.svg
+│   │   │   ├── menu-up.svg
+│   │   │   ├── messenger.svg
+│   │   │   ├── meta.svg
+│   │   │   ├── mic-fill.svg
+│   │   │   ├── mic-mute-fill.svg
+│   │   │   ├── mic-mute.svg
+│   │   │   ├── mic.svg
+│   │   │   ├── microsoft-teams.svg
+│   │   │   ├── microsoft.svg
+│   │   │   ├── minecart-loaded.svg
+│   │   │   ├── minecart.svg
+│   │   │   ├── modem-fill.svg
+│   │   │   ├── modem.svg
+│   │   │   ├── moisture.svg
+│   │   │   ├── moon-fill.svg
+│   │   │   ├── moon-stars-fill.svg
+│   │   │   ├── moon-stars.svg
+│   │   │   ├── moon.svg
+│   │   │   ├── mortarboard-fill.svg
+│   │   │   ├── mortarboard.svg
+│   │   │   ├── motherboard-fill.svg
+│   │   │   ├── motherboard.svg
+│   │   │   ├── mouse-fill.svg
+│   │   │   ├── mouse.svg
+│   │   │   ├── mouse2-fill.svg
+│   │   │   ├── mouse2.svg
+│   │   │   ├── mouse3-fill.svg
+│   │   │   ├── mouse3.svg
+│   │   │   ├── music-note-beamed.svg
+│   │   │   ├── music-note-list.svg
+│   │   │   ├── music-note.svg
+│   │   │   ├── music-player-fill.svg
+│   │   │   ├── music-player.svg
+│   │   │   ├── newspaper.svg
+│   │   │   ├── nintendo-switch.svg
+│   │   │   ├── node-minus-fill.svg
+│   │   │   ├── node-minus.svg
+│   │   │   ├── node-plus-fill.svg
+│   │   │   ├── node-plus.svg
+│   │   │   ├── noise-reduction.svg
+│   │   │   ├── nut-fill.svg
+│   │   │   ├── nut.svg
+│   │   │   ├── nvidia.svg
+│   │   │   ├── nvme-fill.svg
+│   │   │   ├── nvme.svg
+│   │   │   ├── octagon-fill.svg
+│   │   │   ├── octagon-half.svg
+│   │   │   ├── octagon.svg
+│   │   │   ├── openai.svg
+│   │   │   ├── opencollective.svg
+│   │   │   ├── optical-audio-fill.svg
+│   │   │   ├── optical-audio.svg
+│   │   │   ├── option.svg
+│   │   │   ├── outlet.svg
+│   │   │   ├── p-circle-fill.svg
+│   │   │   ├── p-circle.svg
+│   │   │   ├── p-square-fill.svg
+│   │   │   ├── p-square.svg
+│   │   │   ├── paint-bucket.svg
+│   │   │   ├── palette-fill.svg
+│   │   │   ├── palette.svg
+│   │   │   ├── palette2.svg
+│   │   │   ├── paperclip.svg
+│   │   │   ├── paragraph.svg
+│   │   │   ├── pass-fill.svg
+│   │   │   ├── pass.svg
+│   │   │   ├── passport-fill.svg
+│   │   │   ├── passport.svg
+│   │   │   ├── patch-check-fill.svg
+│   │   │   ├── patch-check.svg
+│   │   │   ├── patch-exclamation-fill.svg
+│   │   │   ├── patch-exclamation.svg
+│   │   │   ├── patch-minus-fill.svg
+│   │   │   ├── patch-minus.svg
+│   │   │   ├── patch-plus-fill.svg
+│   │   │   ├── patch-plus.svg
+│   │   │   ├── patch-question-fill.svg
+│   │   │   ├── patch-question.svg
+│   │   │   ├── pause-btn-fill.svg
+│   │   │   ├── pause-btn.svg
+│   │   │   ├── pause-circle-fill.svg
+│   │   │   ├── pause-circle.svg
+│   │   │   ├── pause-fill.svg
+│   │   │   ├── pause.svg
+│   │   │   ├── paypal.svg
+│   │   │   ├── pc-display-horizontal.svg
+│   │   │   ├── pc-display.svg
+│   │   │   ├── pc-horizontal.svg
+│   │   │   ├── pc.svg
+│   │   │   ├── pci-card-network.svg
+│   │   │   ├── pci-card-sound.svg
+│   │   │   ├── pci-card.svg
+│   │   │   ├── peace-fill.svg
+│   │   │   ├── peace.svg
+│   │   │   ├── pen-fill.svg
+│   │   │   ├── pen.svg
+│   │   │   ├── pencil-fill.svg
+│   │   │   ├── pencil-square.svg
+│   │   │   ├── pencil.svg
+│   │   │   ├── pentagon-fill.svg
+│   │   │   ├── pentagon-half.svg
+│   │   │   ├── pentagon.svg
+│   │   │   ├── people-fill.svg
+│   │   │   ├── people.svg
+│   │   │   ├── percent.svg
+│   │   │   ├── perplexity.svg
+│   │   │   ├── person-add.svg
+│   │   │   ├── person-arms-up.svg
+│   │   │   ├── person-badge-fill.svg
+│   │   │   ├── person-badge.svg
+│   │   │   ├── person-bounding-box.svg
+│   │   │   ├── person-check-fill.svg
+│   │   │   ├── person-check.svg
+│   │   │   ├── person-circle.svg
+│   │   │   ├── person-dash-fill.svg
+│   │   │   ├── person-dash.svg
+│   │   │   ├── person-down.svg
+│   │   │   ├── person-exclamation.svg
+│   │   │   ├── person-fill-add.svg
+│   │   │   ├── person-fill-check.svg
+│   │   │   ├── person-fill-dash.svg
+│   │   │   ├── person-fill-down.svg
+│   │   │   ├── person-fill-exclamation.svg
+│   │   │   ├── person-fill-gear.svg
+│   │   │   ├── person-fill-lock.svg
+│   │   │   ├── person-fill-slash.svg
+│   │   │   ├── person-fill-up.svg
+│   │   │   ├── person-fill-x.svg
+│   │   │   ├── person-fill.svg
+│   │   │   ├── person-gear.svg
+│   │   │   ├── person-heart.svg
+│   │   │   ├── person-hearts.svg
+│   │   │   ├── person-lines-fill.svg
+│   │   │   ├── person-lock.svg
+│   │   │   ├── person-plus-fill.svg
+│   │   │   ├── person-plus.svg
+│   │   │   ├── person-raised-hand.svg
+│   │   │   ├── person-rolodex.svg
+│   │   │   ├── person-slash.svg
+│   │   │   ├── person-square.svg
+│   │   │   ├── person-standing-dress.svg
+│   │   │   ├── person-standing.svg
+│   │   │   ├── person-up.svg
+│   │   │   ├── person-vcard-fill.svg
+│   │   │   ├── person-vcard.svg
+│   │   │   ├── person-video.svg
+│   │   │   ├── person-video2.svg
+│   │   │   ├── person-video3.svg
+│   │   │   ├── person-walking.svg
+│   │   │   ├── person-wheelchair.svg
+│   │   │   ├── person-workspace.svg
+│   │   │   ├── person-x-fill.svg
+│   │   │   ├── person-x.svg
+│   │   │   ├── person.svg
+│   │   │   ├── phone-fill.svg
+│   │   │   ├── phone-flip.svg
+│   │   │   ├── phone-landscape-fill.svg
+│   │   │   ├── phone-landscape.svg
+│   │   │   ├── phone-vibrate-fill.svg
+│   │   │   ├── phone-vibrate.svg
+│   │   │   ├── phone.svg
+│   │   │   ├── pie-chart-fill.svg
+│   │   │   ├── pie-chart.svg
+│   │   │   ├── piggy-bank-fill.svg
+│   │   │   ├── piggy-bank.svg
+│   │   │   ├── pin-angle-fill.svg
+│   │   │   ├── pin-angle.svg
+│   │   │   ├── pin-fill.svg
+│   │   │   ├── pin-map-fill.svg
+│   │   │   ├── pin-map.svg
+│   │   │   ├── pin.svg
+│   │   │   ├── pinterest.svg
+│   │   │   ├── pip-fill.svg
+│   │   │   ├── pip.svg
+│   │   │   ├── play-btn-fill.svg
+│   │   │   ├── play-btn.svg
+│   │   │   ├── play-circle-fill.svg
+│   │   │   ├── play-circle.svg
+│   │   │   ├── play-fill.svg
+│   │   │   ├── play.svg
+│   │   │   ├── playstation.svg
+│   │   │   ├── plug-fill.svg
+│   │   │   ├── plug.svg
+│   │   │   ├── plugin.svg
+│   │   │   ├── plus-circle-dotted.svg
+│   │   │   ├── plus-circle-fill.svg
+│   │   │   ├── plus-circle.svg
+│   │   │   ├── plus-lg.svg
+│   │   │   ├── plus-slash-minus.svg
+│   │   │   ├── plus-square-dotted.svg
+│   │   │   ├── plus-square-fill.svg
+│   │   │   ├── plus-square.svg
+│   │   │   ├── plus.svg
+│   │   │   ├── postage-fill.svg
+│   │   │   ├── postage-heart-fill.svg
+│   │   │   ├── postage-heart.svg
+│   │   │   ├── postage.svg
+│   │   │   ├── postcard-fill.svg
+│   │   │   ├── postcard-heart-fill.svg
+│   │   │   ├── postcard-heart.svg
+│   │   │   ├── postcard.svg
+│   │   │   ├── power.svg
+│   │   │   ├── prescription.svg
+│   │   │   ├── prescription2.svg
+│   │   │   ├── printer-fill.svg
+│   │   │   ├── printer.svg
+│   │   │   ├── projector-fill.svg
+│   │   │   ├── projector.svg
+│   │   │   ├── puzzle-fill.svg
+│   │   │   ├── puzzle.svg
+│   │   │   ├── qr-code-scan.svg
+│   │   │   ├── qr-code.svg
+│   │   │   ├── question-circle-fill.svg
+│   │   │   ├── question-circle.svg
+│   │   │   ├── question-diamond-fill.svg
+│   │   │   ├── question-diamond.svg
+│   │   │   ├── question-lg.svg
+│   │   │   ├── question-octagon-fill.svg
+│   │   │   ├── question-octagon.svg
+│   │   │   ├── question-square-fill.svg
+│   │   │   ├── question-square.svg
+│   │   │   ├── question.svg
+│   │   │   ├── quora.svg
+│   │   │   ├── quote.svg
+│   │   │   ├── r-circle-fill.svg
+│   │   │   ├── r-circle.svg
+│   │   │   ├── r-square-fill.svg
+│   │   │   ├── r-square.svg
+│   │   │   ├── radar.svg
+│   │   │   ├── radioactive.svg
+│   │   │   ├── rainbow.svg
+│   │   │   ├── receipt-cutoff.svg
+│   │   │   ├── receipt.svg
+│   │   │   ├── reception-0.svg
+│   │   │   ├── reception-1.svg
+│   │   │   ├── reception-2.svg
+│   │   │   ├── reception-3.svg
+│   │   │   ├── reception-4.svg
+│   │   │   ├── record-btn-fill.svg
+│   │   │   ├── record-btn.svg
+│   │   │   ├── record-circle-fill.svg
+│   │   │   ├── record-circle.svg
+│   │   │   ├── record-fill.svg
+│   │   │   ├── record.svg
+│   │   │   ├── record2-fill.svg
+│   │   │   ├── record2.svg
+│   │   │   ├── recycle.svg
+│   │   │   ├── reddit.svg
+│   │   │   ├── regex.svg
+│   │   │   ├── repeat-1.svg
+│   │   │   ├── repeat.svg
+│   │   │   ├── reply-all-fill.svg
+│   │   │   ├── reply-all.svg
+│   │   │   ├── reply-fill.svg
+│   │   │   ├── reply.svg
+│   │   │   ├── rewind-btn-fill.svg
+│   │   │   ├── rewind-btn.svg
+│   │   │   ├── rewind-circle-fill.svg
+│   │   │   ├── rewind-circle.svg
+│   │   │   ├── rewind-fill.svg
+│   │   │   ├── rewind.svg
+│   │   │   ├── robot.svg
+│   │   │   ├── rocket-fill.svg
+│   │   │   ├── rocket-takeoff-fill.svg
+│   │   │   ├── rocket-takeoff.svg
+│   │   │   ├── rocket.svg
+│   │   │   ├── router-fill.svg
+│   │   │   ├── router.svg
+│   │   │   ├── rss-fill.svg
+│   │   │   ├── rss.svg
+│   │   │   ├── rulers.svg
+│   │   │   ├── safe-fill.svg
+│   │   │   ├── safe.svg
+│   │   │   ├── safe2-fill.svg
+│   │   │   ├── safe2.svg
+│   │   │   ├── save-fill.svg
+│   │   │   ├── save.svg
+│   │   │   ├── save2-fill.svg
+│   │   │   ├── save2.svg
+│   │   │   ├── scissors.svg
+│   │   │   ├── scooter.svg
+│   │   │   ├── screwdriver.svg
+│   │   │   ├── sd-card-fill.svg
+│   │   │   ├── sd-card.svg
+│   │   │   ├── search-heart-fill.svg
+│   │   │   ├── search-heart.svg
+│   │   │   ├── search.svg
+│   │   │   ├── segmented-nav.svg
+│   │   │   ├── send-arrow-down-fill.svg
+│   │   │   ├── send-arrow-down.svg
+│   │   │   ├── send-arrow-up-fill.svg
+│   │   │   ├── send-arrow-up.svg
+│   │   │   ├── send-check-fill.svg
+│   │   │   ├── send-check.svg
+│   │   │   ├── send-dash-fill.svg
+│   │   │   ├── send-dash.svg
+│   │   │   ├── send-exclamation-fill.svg
+│   │   │   ├── send-exclamation.svg
+│   │   │   ├── send-fill.svg
+│   │   │   ├── send-plus-fill.svg
+│   │   │   ├── send-plus.svg
+│   │   │   ├── send-slash-fill.svg
+│   │   │   ├── send-slash.svg
+│   │   │   ├── send-x-fill.svg
+│   │   │   ├── send-x.svg
+│   │   │   ├── send.svg
+│   │   │   ├── server.svg
+│   │   │   ├── shadows.svg
+│   │   │   ├── share-fill.svg
+│   │   │   ├── share.svg
+│   │   │   ├── shield-check.svg
+│   │   │   ├── shield-exclamation.svg
+│   │   │   ├── shield-fill-check.svg
+│   │   │   ├── shield-fill-exclamation.svg
+│   │   │   ├── shield-fill-minus.svg
+│   │   │   ├── shield-fill-plus.svg
+│   │   │   ├── shield-fill-x.svg
+│   │   │   ├── shield-fill.svg
+│   │   │   ├── shield-lock-fill.svg
+│   │   │   ├── shield-lock.svg
+│   │   │   ├── shield-minus.svg
+│   │   │   ├── shield-plus.svg
+│   │   │   ├── shield-shaded.svg
+│   │   │   ├── shield-slash-fill.svg
+│   │   │   ├── shield-slash.svg
+│   │   │   ├── shield-x.svg
+│   │   │   ├── shield.svg
+│   │   │   ├── shift-fill.svg
+│   │   │   ├── shift.svg
+│   │   │   ├── shop-window.svg
+│   │   │   ├── shop.svg
+│   │   │   ├── shuffle.svg
+│   │   │   ├── sign-dead-end-fill.svg
+│   │   │   ├── sign-dead-end.svg
+│   │   │   ├── sign-do-not-enter-fill.svg
+│   │   │   ├── sign-do-not-enter.svg
+│   │   │   ├── sign-intersection-fill.svg
+│   │   │   ├── sign-intersection-side-fill.svg
+│   │   │   ├── sign-intersection-side.svg
+│   │   │   ├── sign-intersection-t-fill.svg
+│   │   │   ├── sign-intersection-t.svg
+│   │   │   ├── sign-intersection-y-fill.svg
+│   │   │   ├── sign-intersection-y.svg
+│   │   │   ├── sign-intersection.svg
+│   │   │   ├── sign-merge-left-fill.svg
+│   │   │   ├── sign-merge-left.svg
+│   │   │   ├── sign-merge-right-fill.svg
+│   │   │   ├── sign-merge-right.svg
+│   │   │   ├── sign-no-left-turn-fill.svg
+│   │   │   ├── sign-no-left-turn.svg
+│   │   │   ├── sign-no-parking-fill.svg
+│   │   │   ├── sign-no-parking.svg
+│   │   │   ├── sign-no-right-turn-fill.svg
+│   │   │   ├── sign-no-right-turn.svg
+│   │   │   ├── sign-railroad-fill.svg
+│   │   │   ├── sign-railroad.svg
+│   │   │   ├── sign-stop-fill.svg
+│   │   │   ├── sign-stop-lights-fill.svg
+│   │   │   ├── sign-stop-lights.svg
+│   │   │   ├── sign-stop.svg
+│   │   │   ├── sign-turn-left-fill.svg
+│   │   │   ├── sign-turn-left.svg
+│   │   │   ├── sign-turn-right-fill.svg
+│   │   │   ├── sign-turn-right.svg
+│   │   │   ├── sign-turn-slight-left-fill.svg
+│   │   │   ├── sign-turn-slight-left.svg
+│   │   │   ├── sign-turn-slight-right-fill.svg
+│   │   │   ├── sign-turn-slight-right.svg
+│   │   │   ├── sign-yield-fill.svg
+│   │   │   ├── sign-yield.svg
+│   │   │   ├── signal.svg
+│   │   │   ├── signpost-2-fill.svg
+│   │   │   ├── signpost-2.svg
+│   │   │   ├── signpost-fill.svg
+│   │   │   ├── signpost-split-fill.svg
+│   │   │   ├── signpost-split.svg
+│   │   │   ├── signpost.svg
+│   │   │   ├── sim-fill.svg
+│   │   │   ├── sim-slash-fill.svg
+│   │   │   ├── sim-slash.svg
+│   │   │   ├── sim.svg
+│   │   │   ├── sina-weibo.svg
+│   │   │   ├── skip-backward-btn-fill.svg
+│   │   │   ├── skip-backward-btn.svg
+│   │   │   ├── skip-backward-circle-fill.svg
+│   │   │   ├── skip-backward-circle.svg
+│   │   │   ├── skip-backward-fill.svg
+│   │   │   ├── skip-backward.svg
+│   │   │   ├── skip-end-btn-fill.svg
+│   │   │   ├── skip-end-btn.svg
+│   │   │   ├── skip-end-circle-fill.svg
+│   │   │   ├── skip-end-circle.svg
+│   │   │   ├── skip-end-fill.svg
+│   │   │   ├── skip-end.svg
+│   │   │   ├── skip-forward-btn-fill.svg
+│   │   │   ├── skip-forward-btn.svg
+│   │   │   ├── skip-forward-circle-fill.svg
+│   │   │   ├── skip-forward-circle.svg
+│   │   │   ├── skip-forward-fill.svg
+│   │   │   ├── skip-forward.svg
+│   │   │   ├── skip-start-btn-fill.svg
+│   │   │   ├── skip-start-btn.svg
+│   │   │   ├── skip-start-circle-fill.svg
+│   │   │   ├── skip-start-circle.svg
+│   │   │   ├── skip-start-fill.svg
+│   │   │   ├── skip-start.svg
+│   │   │   ├── skype.svg
+│   │   │   ├── slack.svg
+│   │   │   ├── slash-circle-fill.svg
+│   │   │   ├── slash-circle.svg
+│   │   │   ├── slash-lg.svg
+│   │   │   ├── slash-square-fill.svg
+│   │   │   ├── slash-square.svg
+│   │   │   ├── slash.svg
+│   │   │   ├── sliders.svg
+│   │   │   ├── sliders2-vertical.svg
+│   │   │   ├── sliders2.svg
+│   │   │   ├── smartwatch.svg
+│   │   │   ├── snapchat.svg
+│   │   │   ├── snow.svg
+│   │   │   ├── snow2.svg
+│   │   │   ├── snow3.svg
+│   │   │   ├── sort-alpha-down-alt.svg
+│   │   │   ├── sort-alpha-down.svg
+│   │   │   ├── sort-alpha-up-alt.svg
+│   │   │   ├── sort-alpha-up.svg
+│   │   │   ├── sort-down-alt.svg
+│   │   │   ├── sort-down.svg
+│   │   │   ├── sort-numeric-down-alt.svg
+│   │   │   ├── sort-numeric-down.svg
+│   │   │   ├── sort-numeric-up-alt.svg
+│   │   │   ├── sort-numeric-up.svg
+│   │   │   ├── sort-up-alt.svg
+│   │   │   ├── sort-up.svg
+│   │   │   ├── soundwave.svg
+│   │   │   ├── sourceforge.svg
+│   │   │   ├── speaker-fill.svg
+│   │   │   ├── speaker.svg
+│   │   │   ├── speedometer.svg
+│   │   │   ├── speedometer2.svg
+│   │   │   ├── spellcheck.svg
+│   │   │   ├── spotify.svg
+│   │   │   ├── square-fill.svg
+│   │   │   ├── square-half.svg
+│   │   │   ├── square.svg
+│   │   │   ├── stack-overflow.svg
+│   │   │   ├── stack.svg
+│   │   │   ├── star-fill.svg
+│   │   │   ├── star-half.svg
+│   │   │   ├── star.svg
+│   │   │   ├── stars.svg
+│   │   │   ├── steam.svg
+│   │   │   ├── stickies-fill.svg
+│   │   │   ├── stickies.svg
+│   │   │   ├── sticky-fill.svg
+│   │   │   ├── sticky.svg
+│   │   │   ├── stop-btn-fill.svg
+│   │   │   ├── stop-btn.svg
+│   │   │   ├── stop-circle-fill.svg
+│   │   │   ├── stop-circle.svg
+│   │   │   ├── stop-fill.svg
+│   │   │   ├── stop.svg
+│   │   │   ├── stoplights-fill.svg
+│   │   │   ├── stoplights.svg
+│   │   │   ├── stopwatch-fill.svg
+│   │   │   ├── stopwatch.svg
+│   │   │   ├── strava.svg
+│   │   │   ├── stripe.svg
+│   │   │   ├── subscript.svg
+│   │   │   ├── substack.svg
+│   │   │   ├── subtract.svg
+│   │   │   ├── suit-club-fill.svg
+│   │   │   ├── suit-club.svg
+│   │   │   ├── suit-diamond-fill.svg
+│   │   │   ├── suit-diamond.svg
+│   │   │   ├── suit-heart-fill.svg
+│   │   │   ├── suit-heart.svg
+│   │   │   ├── suit-spade-fill.svg
+│   │   │   ├── suit-spade.svg
+│   │   │   ├── suitcase-fill.svg
+│   │   │   ├── suitcase-lg-fill.svg
+│   │   │   ├── suitcase-lg.svg
+│   │   │   ├── suitcase.svg
+│   │   │   ├── suitcase2-fill.svg
+│   │   │   ├── suitcase2.svg
+│   │   │   ├── sun-fill.svg
+│   │   │   ├── sun.svg
+│   │   │   ├── sunglasses.svg
+│   │   │   ├── sunrise-fill.svg
+│   │   │   ├── sunrise.svg
+│   │   │   ├── sunset-fill.svg
+│   │   │   ├── sunset.svg
+│   │   │   ├── superscript.svg
+│   │   │   ├── symmetry-horizontal.svg
+│   │   │   ├── symmetry-vertical.svg
+│   │   │   ├── table.svg
+│   │   │   ├── tablet-fill.svg
+│   │   │   ├── tablet-landscape-fill.svg
+│   │   │   ├── tablet-landscape.svg
+│   │   │   ├── tablet.svg
+│   │   │   ├── tag-fill.svg
+│   │   │   ├── tag.svg
+│   │   │   ├── tags-fill.svg
+│   │   │   ├── tags.svg
+│   │   │   ├── taxi-front-fill.svg
+│   │   │   ├── taxi-front.svg
+│   │   │   ├── telegram.svg
+│   │   │   ├── telephone-fill.svg
+│   │   │   ├── telephone-forward-fill.svg
+│   │   │   ├── telephone-forward.svg
+│   │   │   ├── telephone-inbound-fill.svg
+│   │   │   ├── telephone-inbound.svg
+│   │   │   ├── telephone-minus-fill.svg
+│   │   │   ├── telephone-minus.svg
+│   │   │   ├── telephone-outbound-fill.svg
+│   │   │   ├── telephone-outbound.svg
+│   │   │   ├── telephone-plus-fill.svg
+│   │   │   ├── telephone-plus.svg
+│   │   │   ├── telephone-x-fill.svg
+│   │   │   ├── telephone-x.svg
+│   │   │   ├── telephone.svg
+│   │   │   ├── tencent-qq.svg
+│   │   │   ├── terminal-dash.svg
+│   │   │   ├── terminal-fill.svg
+│   │   │   ├── terminal-plus.svg
+│   │   │   ├── terminal-split.svg
+│   │   │   ├── terminal-x.svg
+│   │   │   ├── terminal.svg
+│   │   │   ├── text-center.svg
+│   │   │   ├── text-indent-left.svg
+│   │   │   ├── text-indent-right.svg
+│   │   │   ├── text-left.svg
+│   │   │   ├── text-paragraph.svg
+│   │   │   ├── text-right.svg
+│   │   │   ├── text-wrap.svg
+│   │   │   ├── textarea-resize.svg
+│   │   │   ├── textarea-t.svg
+│   │   │   ├── textarea.svg
+│   │   │   ├── thermometer-half.svg
+│   │   │   ├── thermometer-high.svg
+│   │   │   ├── thermometer-low.svg
+│   │   │   ├── thermometer-snow.svg
+│   │   │   ├── thermometer-sun.svg
+│   │   │   ├── thermometer.svg
+│   │   │   ├── threads-fill.svg
+│   │   │   ├── threads.svg
+│   │   │   ├── three-dots-vertical.svg
+│   │   │   ├── three-dots.svg
+│   │   │   ├── thunderbolt-fill.svg
+│   │   │   ├── thunderbolt.svg
+│   │   │   ├── ticket-detailed-fill.svg
+│   │   │   ├── ticket-detailed.svg
+│   │   │   ├── ticket-fill.svg
+│   │   │   ├── ticket-perforated-fill.svg
+│   │   │   ├── ticket-perforated.svg
+│   │   │   ├── ticket.svg
+│   │   │   ├── tiktok.svg
+│   │   │   ├── toggle-off.svg
+│   │   │   ├── toggle-on.svg
+│   │   │   ├── toggle2-off.svg
+│   │   │   ├── toggle2-on.svg
+│   │   │   ├── toggles.svg
+│   │   │   ├── toggles2.svg
+│   │   │   ├── tools.svg
+│   │   │   ├── tornado.svg
+│   │   │   ├── train-freight-front-fill.svg
+│   │   │   ├── train-freight-front.svg
+│   │   │   ├── train-front-fill.svg
+│   │   │   ├── train-front.svg
+│   │   │   ├── train-lightrail-front-fill.svg
+│   │   │   ├── train-lightrail-front.svg
+│   │   │   ├── translate.svg
+│   │   │   ├── transparency.svg
+│   │   │   ├── trash-fill.svg
+│   │   │   ├── trash.svg
+│   │   │   ├── trash2-fill.svg
+│   │   │   ├── trash2.svg
+│   │   │   ├── trash3-fill.svg
+│   │   │   ├── trash3.svg
+│   │   │   ├── tree-fill.svg
+│   │   │   ├── tree.svg
+│   │   │   ├── trello.svg
+│   │   │   ├── triangle-fill.svg
+│   │   │   ├── triangle-half.svg
+│   │   │   ├── triangle.svg
+│   │   │   ├── trophy-fill.svg
+│   │   │   ├── trophy.svg
+│   │   │   ├── tropical-storm.svg
+│   │   │   ├── truck-flatbed.svg
+│   │   │   ├── truck-front-fill.svg
+│   │   │   ├── truck-front.svg
+│   │   │   ├── truck.svg
+│   │   │   ├── tsunami.svg
+│   │   │   ├── tux.svg
+│   │   │   ├── tv-fill.svg
+│   │   │   ├── tv.svg
+│   │   │   ├── twitch.svg
+│   │   │   ├── twitter-x.svg
+│   │   │   ├── twitter.svg
+│   │   │   ├── type-bold.svg
+│   │   │   ├── type-h1.svg
+│   │   │   ├── type-h2.svg
+│   │   │   ├── type-h3.svg
+│   │   │   ├── type-h4.svg
+│   │   │   ├── type-h5.svg
+│   │   │   ├── type-h6.svg
+│   │   │   ├── type-italic.svg
+│   │   │   ├── type-strikethrough.svg
+│   │   │   ├── type-underline.svg
+│   │   │   ├── type.svg
+│   │   │   ├── typescript.svg
+│   │   │   ├── ubuntu.svg
+│   │   │   ├── ui-checks-grid.svg
+│   │   │   ├── ui-checks.svg
+│   │   │   ├── ui-radios-grid.svg
+│   │   │   ├── ui-radios.svg
+│   │   │   ├── umbrella-fill.svg
+│   │   │   ├── umbrella.svg
+│   │   │   ├── unindent.svg
+│   │   │   ├── union.svg
+│   │   │   ├── unity.svg
+│   │   │   ├── universal-access-circle.svg
+│   │   │   ├── universal-access.svg
+│   │   │   ├── unlock-fill.svg
+│   │   │   ├── unlock.svg
+│   │   │   ├── unlock2-fill.svg
+│   │   │   ├── unlock2.svg
+│   │   │   ├── upc-scan.svg
+│   │   │   ├── upc.svg
+│   │   │   ├── upload.svg
+│   │   │   ├── usb-c-fill.svg
+│   │   │   ├── usb-c.svg
+│   │   │   ├── usb-drive-fill.svg
+│   │   │   ├── usb-drive.svg
+│   │   │   ├── usb-fill.svg
+│   │   │   ├── usb-micro-fill.svg
+│   │   │   ├── usb-micro.svg
+│   │   │   ├── usb-mini-fill.svg
+│   │   │   ├── usb-mini.svg
+│   │   │   ├── usb-plug-fill.svg
+│   │   │   ├── usb-plug.svg
+│   │   │   ├── usb-symbol.svg
+│   │   │   ├── usb.svg
+│   │   │   ├── valentine.svg
+│   │   │   ├── valentine2.svg
+│   │   │   ├── vector-pen.svg
+│   │   │   ├── view-list.svg
+│   │   │   ├── view-stacked.svg
+│   │   │   ├── vignette.svg
+│   │   │   ├── vimeo.svg
+│   │   │   ├── vinyl-fill.svg
+│   │   │   ├── vinyl.svg
+│   │   │   ├── virus.svg
+│   │   │   ├── virus2.svg
+│   │   │   ├── voicemail.svg
+│   │   │   ├── volume-down-fill.svg
+│   │   │   ├── volume-down.svg
+│   │   │   ├── volume-mute-fill.svg
+│   │   │   ├── volume-mute.svg
+│   │   │   ├── volume-off-fill.svg
+│   │   │   ├── volume-off.svg
+│   │   │   ├── volume-up-fill.svg
+│   │   │   ├── volume-up.svg
+│   │   │   ├── vr.svg
+│   │   │   ├── wallet-fill.svg
+│   │   │   ├── wallet.svg
+│   │   │   ├── wallet2.svg
+│   │   │   ├── watch.svg
+│   │   │   ├── water.svg
+│   │   │   ├── webcam-fill.svg
+│   │   │   ├── webcam.svg
+│   │   │   ├── wechat.svg
+│   │   │   ├── whatsapp.svg
+│   │   │   ├── wifi-1.svg
+│   │   │   ├── wifi-2.svg
+│   │   │   ├── wifi-off.svg
+│   │   │   ├── wifi.svg
+│   │   │   ├── wikipedia.svg
+│   │   │   ├── wind.svg
+│   │   │   ├── window-dash.svg
+│   │   │   ├── window-desktop.svg
+│   │   │   ├── window-dock.svg
+│   │   │   ├── window-fullscreen.svg
+│   │   │   ├── window-plus.svg
+│   │   │   ├── window-sidebar.svg
+│   │   │   ├── window-split.svg
+│   │   │   ├── window-stack.svg
+│   │   │   ├── window-x.svg
+│   │   │   ├── window.svg
+│   │   │   ├── windows.svg
+│   │   │   ├── wordpress.svg
+│   │   │   ├── wrench-adjustable-circle-fill.svg
+│   │   │   ├── wrench-adjustable-circle.svg
+│   │   │   ├── wrench-adjustable.svg
+│   │   │   ├── wrench.svg
+│   │   │   ├── x-circle-fill.svg
+│   │   │   ├── x-circle.svg
+│   │   │   ├── x-diamond-fill.svg
+│   │   │   ├── x-diamond.svg
+│   │   │   ├── x-lg.svg
+│   │   │   ├── x-octagon-fill.svg
+│   │   │   ├── x-octagon.svg
+│   │   │   ├── x-square-fill.svg
+│   │   │   ├── x-square.svg
+│   │   │   ├── x.svg
+│   │   │   ├── xbox.svg
+│   │   │   ├── yelp.svg
+│   │   │   ├── yin-yang.svg
+│   │   │   ├── youtube.svg
+│   │   │   ├── zoom-in.svg
+│   │   │   └── zoom-out.svg
+│   │   ├── js\
+│   │   │   ├── bootstrap.bundle.js
+│   │   │   ├── bootstrap.bundle.js.map
+│   │   │   ├── bootstrap.bundle.min.js
+│   │   │   ├── bootstrap.bundle.min.js.map
+│   │   │   ├── bootstrap.esm.js
+│   │   │   ├── bootstrap.esm.js.map
+│   │   │   ├── bootstrap.esm.min.js
+│   │   │   ├── bootstrap.esm.min.js.map
+│   │   │   ├── bootstrap.js
+│   │   │   ├── bootstrap.js.map
+│   │   │   ├── bootstrap.min.js
+│   │   │   ├── bootstrap.min.js.map
+│   │   │   ├── doc_space_list.js
+│   │   │   ├── doc_space_update.js
+│   │   │   ├── history.js
+│   │   │   └── search.js
+│   │   └── pdfjs\
+│   │       ├── build\
+│   │       │   ├── pdf.mjs
+│   │       │   ├── pdf.mjs.map
+│   │       │   ├── pdf.sandbox.mjs
+│   │       │   ├── pdf.sandbox.mjs.map
+│   │       │   ├── pdf.worker.mjs
+│   │       │   └── pdf.worker.mjs.map
+│   │       ├── web\
+│   │       │   ├── cmaps\
+│   │       │   │   ├── 78-EUC-H.bcmap
+│   │       │   │   ├── 78-EUC-V.bcmap
+│   │       │   │   ├── 78-H.bcmap
+│   │       │   │   ├── 78-RKSJ-H.bcmap
+│   │       │   │   ├── 78-RKSJ-V.bcmap
+│   │       │   │   ├── 78-V.bcmap
+│   │       │   │   ├── 78ms-RKSJ-H.bcmap
+│   │       │   │   ├── 78ms-RKSJ-V.bcmap
+│   │       │   │   ├── 83pv-RKSJ-H.bcmap
+│   │       │   │   ├── 90ms-RKSJ-H.bcmap
+│   │       │   │   ├── 90ms-RKSJ-V.bcmap
+│   │       │   │   ├── 90msp-RKSJ-H.bcmap
+│   │       │   │   ├── 90msp-RKSJ-V.bcmap
+│   │       │   │   ├── 90pv-RKSJ-H.bcmap
+│   │       │   │   ├── 90pv-RKSJ-V.bcmap
+│   │       │   │   ├── Add-H.bcmap
+│   │       │   │   ├── Add-RKSJ-H.bcmap
+│   │       │   │   ├── Add-RKSJ-V.bcmap
+│   │       │   │   ├── Add-V.bcmap
+│   │       │   │   ├── Adobe-CNS1-0.bcmap
+│   │       │   │   ├── Adobe-CNS1-1.bcmap
+│   │       │   │   ├── Adobe-CNS1-2.bcmap
+│   │       │   │   ├── Adobe-CNS1-3.bcmap
+│   │       │   │   ├── Adobe-CNS1-4.bcmap
+│   │       │   │   ├── Adobe-CNS1-5.bcmap
+│   │       │   │   ├── Adobe-CNS1-6.bcmap
+│   │       │   │   ├── Adobe-CNS1-UCS2.bcmap
+│   │       │   │   ├── Adobe-GB1-0.bcmap
+│   │       │   │   ├── Adobe-GB1-1.bcmap
+│   │       │   │   ├── Adobe-GB1-2.bcmap
+│   │       │   │   ├── Adobe-GB1-3.bcmap
+│   │       │   │   ├── Adobe-GB1-4.bcmap
+│   │       │   │   ├── Adobe-GB1-5.bcmap
+│   │       │   │   ├── Adobe-GB1-UCS2.bcmap
+│   │       │   │   ├── Adobe-Japan1-0.bcmap
+│   │       │   │   ├── Adobe-Japan1-1.bcmap
+│   │       │   │   ├── Adobe-Japan1-2.bcmap
+│   │       │   │   ├── Adobe-Japan1-3.bcmap
+│   │       │   │   ├── Adobe-Japan1-4.bcmap
+│   │       │   │   ├── Adobe-Japan1-5.bcmap
+│   │       │   │   ├── Adobe-Japan1-6.bcmap
+│   │       │   │   ├── Adobe-Japan1-UCS2.bcmap
+│   │       │   │   ├── Adobe-Korea1-0.bcmap
+│   │       │   │   ├── Adobe-Korea1-1.bcmap
+│   │       │   │   ├── Adobe-Korea1-2.bcmap
+│   │       │   │   ├── Adobe-Korea1-UCS2.bcmap
+│   │       │   │   ├── B5-H.bcmap
+│   │       │   │   ├── B5-V.bcmap
+│   │       │   │   ├── B5pc-H.bcmap
+│   │       │   │   ├── B5pc-V.bcmap
+│   │       │   │   ├── CNS-EUC-H.bcmap
+│   │       │   │   ├── CNS-EUC-V.bcmap
+│   │       │   │   ├── CNS1-H.bcmap
+│   │       │   │   ├── CNS1-V.bcmap
+│   │       │   │   ├── CNS2-H.bcmap
+│   │       │   │   ├── CNS2-V.bcmap
+│   │       │   │   ├── ETen-B5-H.bcmap
+│   │       │   │   ├── ETen-B5-V.bcmap
+│   │       │   │   ├── ETenms-B5-H.bcmap
+│   │       │   │   ├── ETenms-B5-V.bcmap
+│   │       │   │   ├── ETHK-B5-H.bcmap
+│   │       │   │   ├── ETHK-B5-V.bcmap
+│   │       │   │   ├── EUC-H.bcmap
+│   │       │   │   ├── EUC-V.bcmap
+│   │       │   │   ├── Ext-H.bcmap
+│   │       │   │   ├── Ext-RKSJ-H.bcmap
+│   │       │   │   ├── Ext-RKSJ-V.bcmap
+│   │       │   │   ├── Ext-V.bcmap
+│   │       │   │   ├── GB-EUC-H.bcmap
+│   │       │   │   ├── GB-EUC-V.bcmap
+│   │       │   │   ├── GB-H.bcmap
+│   │       │   │   ├── GB-V.bcmap
+│   │       │   │   ├── GBK-EUC-H.bcmap
+│   │       │   │   ├── GBK-EUC-V.bcmap
+│   │       │   │   ├── GBK2K-H.bcmap
+│   │       │   │   ├── GBK2K-V.bcmap
+│   │       │   │   ├── GBKp-EUC-H.bcmap
+│   │       │   │   ├── GBKp-EUC-V.bcmap
+│   │       │   │   ├── GBpc-EUC-H.bcmap
+│   │       │   │   ├── GBpc-EUC-V.bcmap
+│   │       │   │   ├── GBT-EUC-H.bcmap
+│   │       │   │   ├── GBT-EUC-V.bcmap
+│   │       │   │   ├── GBT-H.bcmap
+│   │       │   │   ├── GBT-V.bcmap
+│   │       │   │   ├── GBTpc-EUC-H.bcmap
+│   │       │   │   ├── GBTpc-EUC-V.bcmap
+│   │       │   │   ├── H.bcmap
+│   │       │   │   ├── Hankaku.bcmap
+│   │       │   │   ├── Hiragana.bcmap
+│   │       │   │   ├── HKdla-B5-H.bcmap
+│   │       │   │   ├── HKdla-B5-V.bcmap
+│   │       │   │   ├── HKdlb-B5-H.bcmap
+│   │       │   │   ├── HKdlb-B5-V.bcmap
+│   │       │   │   ├── HKgccs-B5-H.bcmap
+│   │       │   │   ├── HKgccs-B5-V.bcmap
+│   │       │   │   ├── HKm314-B5-H.bcmap
+│   │       │   │   ├── HKm314-B5-V.bcmap
+│   │       │   │   ├── HKm471-B5-H.bcmap
+│   │       │   │   ├── HKm471-B5-V.bcmap
+│   │       │   │   ├── HKscs-B5-H.bcmap
+│   │       │   │   ├── HKscs-B5-V.bcmap
+│   │       │   │   ├── Katakana.bcmap
+│   │       │   │   ├── KSC-EUC-H.bcmap
+│   │       │   │   ├── KSC-EUC-V.bcmap
+│   │       │   │   ├── KSC-H.bcmap
+│   │       │   │   ├── KSC-Johab-H.bcmap
+│   │       │   │   ├── KSC-Johab-V.bcmap
+│   │       │   │   ├── KSC-V.bcmap
+│   │       │   │   ├── KSCms-UHC-H.bcmap
+│   │       │   │   ├── KSCms-UHC-HW-H.bcmap
+│   │       │   │   ├── KSCms-UHC-HW-V.bcmap
+│   │       │   │   ├── KSCms-UHC-V.bcmap
+│   │       │   │   ├── KSCpc-EUC-H.bcmap
+│   │       │   │   ├── KSCpc-EUC-V.bcmap
+│   │       │   │   ├── LICENSE
+│   │       │   │   ├── NWP-H.bcmap
+│   │       │   │   ├── NWP-V.bcmap
+│   │       │   │   ├── RKSJ-H.bcmap
+│   │       │   │   ├── RKSJ-V.bcmap
+│   │       │   │   ├── Roman.bcmap
+│   │       │   │   ├── UniCNS-UCS2-H.bcmap
+│   │       │   │   ├── UniCNS-UCS2-V.bcmap
+│   │       │   │   ├── UniCNS-UTF16-H.bcmap
+│   │       │   │   ├── UniCNS-UTF16-V.bcmap
+│   │       │   │   ├── UniCNS-UTF32-H.bcmap
+│   │       │   │   ├── UniCNS-UTF32-V.bcmap
+│   │       │   │   ├── UniCNS-UTF8-H.bcmap
+│   │       │   │   ├── UniCNS-UTF8-V.bcmap
+│   │       │   │   ├── UniGB-UCS2-H.bcmap
+│   │       │   │   ├── UniGB-UCS2-V.bcmap
+│   │       │   │   ├── UniGB-UTF16-H.bcmap
+│   │       │   │   ├── UniGB-UTF16-V.bcmap
+│   │       │   │   ├── UniGB-UTF32-H.bcmap
+│   │       │   │   ├── UniGB-UTF32-V.bcmap
+│   │       │   │   ├── UniGB-UTF8-H.bcmap
+│   │       │   │   ├── UniGB-UTF8-V.bcmap
+│   │       │   │   ├── UniJIS-UCS2-H.bcmap
+│   │       │   │   ├── UniJIS-UCS2-HW-H.bcmap
+│   │       │   │   ├── UniJIS-UCS2-HW-V.bcmap
+│   │       │   │   ├── UniJIS-UCS2-V.bcmap
+│   │       │   │   ├── UniJIS-UTF16-H.bcmap
+│   │       │   │   ├── UniJIS-UTF16-V.bcmap
+│   │       │   │   ├── UniJIS-UTF32-H.bcmap
+│   │       │   │   ├── UniJIS-UTF32-V.bcmap
+│   │       │   │   ├── UniJIS-UTF8-H.bcmap
+│   │       │   │   ├── UniJIS-UTF8-V.bcmap
+│   │       │   │   ├── UniJIS2004-UTF16-H.bcmap
+│   │       │   │   ├── UniJIS2004-UTF16-V.bcmap
+│   │       │   │   ├── UniJIS2004-UTF32-H.bcmap
+│   │       │   │   ├── UniJIS2004-UTF32-V.bcmap
+│   │       │   │   ├── UniJIS2004-UTF8-H.bcmap
+│   │       │   │   ├── UniJIS2004-UTF8-V.bcmap
+│   │       │   │   ├── UniJISPro-UCS2-HW-V.bcmap
+│   │       │   │   ├── UniJISPro-UCS2-V.bcmap
+│   │       │   │   ├── UniJISPro-UTF8-V.bcmap
+│   │       │   │   ├── UniJISX0213-UTF32-H.bcmap
+│   │       │   │   ├── UniJISX0213-UTF32-V.bcmap
+│   │       │   │   ├── UniJISX02132004-UTF32-H.bcmap
+│   │       │   │   ├── UniJISX02132004-UTF32-V.bcmap
+│   │       │   │   ├── UniKS-UCS2-H.bcmap
+│   │       │   │   ├── UniKS-UCS2-V.bcmap
+│   │       │   │   ├── UniKS-UTF16-H.bcmap
+│   │       │   │   ├── UniKS-UTF16-V.bcmap
+│   │       │   │   ├── UniKS-UTF32-H.bcmap
+│   │       │   │   ├── UniKS-UTF32-V.bcmap
+│   │       │   │   ├── UniKS-UTF8-H.bcmap
+│   │       │   │   ├── UniKS-UTF8-V.bcmap
+│   │       │   │   ├── V.bcmap
+│   │       │   │   └── WP-Symbol.bcmap
+│   │       │   ├── iccs\
+│   │       │   │   ├── CGATS001Compat-v2-micro.icc
+│   │       │   │   └── LICENSE
+│   │       │   ├── images\
+│   │       │   │   ├── altText_add.svg
+│   │       │   │   ├── altText_disclaimer.svg
+│   │       │   │   ├── altText_done.svg
+│   │       │   │   ├── altText_spinner.svg
+│   │       │   │   ├── altText_warning.svg
+│   │       │   │   ├── annotation-check.svg
+│   │       │   │   ├── annotation-comment.svg
+│   │       │   │   ├── annotation-help.svg
+│   │       │   │   ├── annotation-insert.svg
+│   │       │   │   ├── annotation-key.svg
+│   │       │   │   ├── annotation-newparagraph.svg
+│   │       │   │   ├── annotation-noicon.svg
+│   │       │   │   ├── annotation-note.svg
+│   │       │   │   ├── annotation-paperclip.svg
+│   │       │   │   ├── annotation-paragraph.svg
+│   │       │   │   ├── annotation-pushpin.svg
+│   │       │   │   ├── checkmark.svg
+│   │       │   │   ├── comment-actionsButton.svg
+│   │       │   │   ├── comment-closeButton.svg
+│   │       │   │   ├── comment-editButton.svg
+│   │       │   │   ├── comment-popup-editButton.svg
+│   │       │   │   ├── cursor-editorFreeHighlight.svg
+│   │       │   │   ├── cursor-editorFreeText.svg
+│   │       │   │   ├── cursor-editorInk.svg
+│   │       │   │   ├── cursor-editorTextHighlight.svg
+│   │       │   │   ├── editor-toolbar-delete.svg
+│   │       │   │   ├── editor-toolbar-edit.svg
+│   │       │   │   ├── findbarButton-next.svg
+│   │       │   │   ├── findbarButton-previous.svg
+│   │       │   │   ├── gv-toolbarButton-download.svg
+│   │       │   │   ├── loading-icon.gif
+│   │       │   │   ├── loading.svg
+│   │       │   │   ├── messageBar_closingButton.svg
+│   │       │   │   ├── messageBar_info.svg
+│   │       │   │   ├── messageBar_warning.svg
+│   │       │   │   ├── pages_closeButton.svg
+│   │       │   │   ├── pages_selected.svg
+│   │       │   │   ├── pages_viewArrow.svg
+│   │       │   │   ├── pages_viewButton.svg
+│   │       │   │   ├── secondaryToolbarButton-documentProperties.svg
+│   │       │   │   ├── secondaryToolbarButton-firstPage.svg
+│   │       │   │   ├── secondaryToolbarButton-handTool.svg
+│   │       │   │   ├── secondaryToolbarButton-lastPage.svg
+│   │       │   │   ├── secondaryToolbarButton-rotateCcw.svg
+│   │       │   │   ├── secondaryToolbarButton-rotateCw.svg
+│   │       │   │   ├── secondaryToolbarButton-scrollHorizontal.svg
+│   │       │   │   ├── secondaryToolbarButton-scrollPage.svg
+│   │       │   │   ├── secondaryToolbarButton-scrollVertical.svg
+│   │       │   │   ├── secondaryToolbarButton-scrollWrapped.svg
+│   │       │   │   ├── secondaryToolbarButton-selectTool.svg
+│   │       │   │   ├── secondaryToolbarButton-spreadEven.svg
+│   │       │   │   ├── secondaryToolbarButton-spreadNone.svg
+│   │       │   │   ├── secondaryToolbarButton-spreadOdd.svg
+│   │       │   │   ├── toolbarButton-bookmark.svg
+│   │       │   │   ├── toolbarButton-currentOutlineItem.svg
+│   │       │   │   ├── toolbarButton-download.svg
+│   │       │   │   ├── toolbarButton-editorFreeText.svg
+│   │       │   │   ├── toolbarButton-editorHighlight.svg
+│   │       │   │   ├── toolbarButton-editorInk.svg
+│   │       │   │   ├── toolbarButton-editorSignature.svg
+│   │       │   │   ├── toolbarButton-editorStamp.svg
+│   │       │   │   ├── toolbarButton-menuArrow.svg
+│   │       │   │   ├── toolbarButton-openFile.svg
+│   │       │   │   ├── toolbarButton-pageDown.svg
+│   │       │   │   ├── toolbarButton-pageUp.svg
+│   │       │   │   ├── toolbarButton-presentationMode.svg
+│   │       │   │   ├── toolbarButton-print.svg
+│   │       │   │   ├── toolbarButton-search.svg
+│   │       │   │   ├── toolbarButton-secondaryToolbarToggle.svg
+│   │       │   │   ├── toolbarButton-viewAttachments.svg
+│   │       │   │   ├── toolbarButton-viewLayers.svg
+│   │       │   │   ├── toolbarButton-viewOutline.svg
+│   │       │   │   ├── toolbarButton-viewsManagerToggle.svg
+│   │       │   │   ├── toolbarButton-viewThumbnail.svg
+│   │       │   │   ├── toolbarButton-zoomIn.svg
+│   │       │   │   ├── toolbarButton-zoomOut.svg
+│   │       │   │   ├── treeitem-collapsed.svg
+│   │       │   │   └── treeitem-expanded.svg
+│   │       │   ├── locale\
+│   │       │   │   ├── ach\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── af\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── an\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ar\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ast\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── az\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── be\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── bg\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── bn\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── bo\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── bqi\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── br\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── brx\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── bs\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ca\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── cak\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ckb\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── cs\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── cy\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── da\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── de\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── dsb\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── el\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── en-CA\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── en-GB\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── en-US\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── eo\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── es-AR\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── es-CL\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── es-ES\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── es-MX\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── et\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── eu\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── fa\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ff\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── fi\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── fr\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── fur\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── fy-NL\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ga-IE\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── gd\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── gl\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── gn\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── gu-IN\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── he\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── hi-IN\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── hr\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── hsb\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── hu\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── hy-AM\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── hye\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ia\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── id\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── is\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── it\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ja\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ka\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── kab\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── kk\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── km\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── kn\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ko\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── lij\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── lo\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── lt\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ltg\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── lv\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── meh\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── mk\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ml\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── mr\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ms\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── my\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── nb-NO\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ne-NP\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── nl\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── nn-NO\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── oc\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── pa-IN\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── pl\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── pt-BR\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── pt-PT\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── rm\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ro\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ru\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sat\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sc\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── scn\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sco\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── si\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sk\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── skr\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sl\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── son\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sq\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sr\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── sv-SE\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── szl\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ta\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── te\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── tg\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── th\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── tl\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── tr\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── trs\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── uk\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── ur\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── uz\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── vi\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── wo\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── xh\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── zh-CN\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   ├── zh-TW\
+│   │       │   │   │   └── viewer.ftl
+│   │       │   │   └── locale.json
+│   │       │   ├── standard_fonts\
+│   │       │   │   ├── FoxitDingbats.pfb
+│   │       │   │   ├── FoxitFixed.pfb
+│   │       │   │   ├── FoxitFixedBold.pfb
+│   │       │   │   ├── FoxitFixedBoldItalic.pfb
+│   │       │   │   ├── FoxitFixedItalic.pfb
+│   │       │   │   ├── FoxitSerif.pfb
+│   │       │   │   ├── FoxitSerifBold.pfb
+│   │       │   │   ├── FoxitSerifBoldItalic.pfb
+│   │       │   │   ├── FoxitSerifItalic.pfb
+│   │       │   │   ├── FoxitSymbol.pfb
+│   │       │   │   ├── LiberationSans-Bold.ttf
+│   │       │   │   ├── LiberationSans-BoldItalic.ttf
+│   │       │   │   ├── LiberationSans-Italic.ttf
+│   │       │   │   ├── LiberationSans-Regular.ttf
+│   │       │   │   ├── LICENSE_FOXIT
+│   │       │   │   └── LICENSE_LIBERATION
+│   │       │   ├── wasm\
+│   │       │   │   ├── jbig2.wasm
+│   │       │   │   ├── jbig2_nowasm_fallback.js
+│   │       │   │   ├── LICENSE_JBIG2
+│   │       │   │   ├── LICENSE_OPENJPEG
+│   │       │   │   ├── LICENSE_PDFJS_JBIG2
+│   │       │   │   ├── LICENSE_PDFJS_OPENJPEG
+│   │       │   │   ├── LICENSE_PDFJS_QCMS
+│   │       │   │   ├── LICENSE_QCMS
+│   │       │   │   ├── openjpeg.wasm
+│   │       │   │   ├── openjpeg_nowasm_fallback.js
+│   │       │   │   ├── qcms_bg.wasm
+│   │       │   │   ├── quickjs-eval.js
+│   │       │   │   └── quickjs-eval.wasm
+│   │       │   ├── compressed.tracemonkey-pldi-09.pdf
+│   │       │   ├── debugger.css
+│   │       │   ├── debugger.mjs
+│   │       │   ├── viewer.css
+│   │       │   ├── viewer.html
+│   │       │   ├── viewer.mjs
+│   │       │   └── viewer.mjs.map
+│   │       └── LICENSE
+│   ├── users\
+│   │   ├── migrations\
+│   │   │   ├── 0001_initial.py
+│   │   │   └── __init__.py
+│   │   ├── templates\
+│   │   │   └── users\
+│   │   │       └── login.html
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   └── __init__.py
+│   └── manage.py
+├── docker\
+│   ├── postgres\
+│   │   └── __init__.py
+│   ├── qdrant\
+│   │   └── __init__.py
+│   ├── redis\
+│   │   └── __init__.py
+│   └── __init__.py
+├── scripts\
+│   ├── db_backup.py
+│   ├── db_restore.py
+│   ├── fill_glossary_for_existing.py
+│   ├── reindex_all.py
+│   └── reindex_one.py
+├── storage\
+│   └── workspaces\
+│       ├── 2\
+│       │   └── documents\
+│       │       ├── 71\
+│       │       │   └── rev_91\
+│       │       │       └── ''Том_D1._Основные_положения_о_подготовке_авиационного_персонала-1.pdf
+│       │       ├── 72\
+│       │       │   └── rev_92\
+│       │       │       └── ''Том_D2_Программа_подготовки_членов_летного_экипажа-1.pdf
+│       │       ├── 73\
+│       │       │   └── rev_93\
+│       │       │       └── ''Том_D2.1._Программа_подготовки_командира_воздушного_судна-2.pdf
+│       │       ├── 74\
+│       │       │   └── rev_94\
+│       │       │       └── ''Том_D2.2._Программа_подготовки_пилота-инструктора-1.pdf
+│       │       ├── 76\
+│       │       │   └── rev_96\
+│       │       │       └── ''РПП_часть_А-3.pdf
+│       │       └── 77\
+│       │           └── rev_97\
+│       │               └── ''РПП_часть_С.pdf
+│       ├── 3\
+│       │   └── documents\
+│       ├── 4\
+│       │   └── documents\
+│       │       ├── 87\
+│       │       │   └── rev_107\
+│       │       │       └── ''FCOM_737_NRW_REW.23.4..pdf
+│       │       └── 88\
+│       │           └── rev_108\
+│       │               └── ''FCTM_737_NG_Rev.25_(27.02.26)-1.pdf
+│       ├── 5\
+│       │   └── documents\
+│       │       ├── 79\
+│       │       │   └── rev_99\
+│       │       │       └── ''ФАП-128_Подготовка_и_выполнение_полетов_в_ГА_РФ.pdf
+│       │       ├── 80\
+│       │       │   └── rev_100\
+│       │       │       └── ''ФАП-138_Правила_использования_воздушного_пространства_РФ..pdf
+│       │       ├── 81\
+│       │       │   └── rev_101\
+│       │       │       └── ''ФАП-293_Организация_воздушного_движения_в_Российской_Федерации_.pdf
+│       │       ├── 82\
+│       │       │   └── rev_102\
+│       │       │       └── ''ФАП-312_Правила_эксплуатации_аэродромов,_вертодромов_и_посадочных_площадок,предназначенных_для_взлета,_посадки,_руления_и_стоянки.pdf
+│       │       ├── 83\
+│       │       │   └── rev_103\
+│       │       │       └── Приказ_от_25_08_2015_N_262_Об_утверждении_Федеральных_авиационных_правил_Требования,_предъявляемые_к_аэродромам,_предназначенным_для_взлета,_посадки,_руления_и_стоянки_гражданских_воздушных_судов.pdf
+│       │       ├── 97\
+│       │       │   └── rev_118\
+│       │       │       └── Правила_проведения_проверок_193_от_17022022.pdf
+│       │       └── 98\
+│       │           └── rev_119\
+│       │               └── ''ФАП-414_Порядок_осуществления_радиосвязи_в_воздушном_пространст.pdf
+│       ├── 6\
+│       │   └── documents\
+│       │       ├── 85\
+│       │       │   └── rev_105\
+│       │       │       └── 8168_Производство_полетов_воздушных_судов..pdf
+│       │       └── 86\
+│       │           └── rev_106\
+│       │               └── 014-I_Annex_Aerodromes_8th_Edition_[14].pdf
+│       ├── 7\
+│       │   └── documents\
+│       └── 8\
+│           └── documents\
+├── .env
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── progress.md
+├── README.md
+├── requirements.txt
+└── structure.txt
